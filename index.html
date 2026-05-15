@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Brotherhood Solutions | Login </title>
+    <style>
+        :root {
+            --accent: #8352FD;
+            --bg-dark: #0a0a0f;
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        html { scroll-behavior: smooth;
+        overflow: hidden; }
+        
+        /* Set opacity to 0 to prevent the flickering "flash" of the login page */
+        body { 
+            background-color: var(--bg-dark); 
+            color: white; 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0; 
+            transition: opacity 0.3s ease-in;
+        }
+
+        /* --- LEFT SECTION: STATIC FULLSCREEN BACKGROUND IMAGE --- */
+        .slider-wrapper {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-image: url('abstract-simple-colors-8k-2560x1600.jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            display: none; /* hide individual slides; use static bg instead */
+        }
+
+        .slide.active { opacity: 1; }
+
+        .slider-overlay {
+            position: absolute;
+            inset: 0;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 1;
+            pointer-events: none;
+            background: transparent; /* no overlay on background image */
+        }
+
+        /* hide the old top-left logo on the background side */
+        .slider-overlay .logo { display: none; }
+
+        .logo-img { width: 160px; border-radius: 15px; filter: brightness(1.1); }
+        .hero-text { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+
+        /* hide hero text and dots visually, keep in DOM for JS safety */
+        .hero-text, .dots { display: none; }
+
+        /* --- RIGHT SECTION: CENTERED CARD, NO PAGE OVERLAY --- */
+        .auth-section {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1.5rem;
+            background: transparent;
+            /* fade-in-up on page load */
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeInUp 0.7s ease-out 0.25s forwards;
+        }
+
+        .form-card { 
+            width: 100%; 
+            max-width: 420px; 
+            background: rgba(0, 0, 0, 0.78);
+            padding: 2.25rem 2.5rem 2.6rem;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.9);
+        }
+
+        .auth-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .auth-logo img {
+            height: 100px;
+            object-fit: contain;
+        }
+        h1 { font-size: 2rem; margin-bottom: 1rem; letter-spacing: 0; font-weight: 700; }
+        .sub-link { color: #a0a0b0; font-size: 0.9rem; margin-bottom: 2rem; }
+        .sub-link a { color: var(--accent); text-decoration: none; font-weight: 700; cursor: pointer; }
+
+        .input-row { display: flex; gap: 12px; margin-bottom: 1rem; }
+        input {
+            width: 100%;
+            background: rgba(22,22,22,0.9);
+            border: 1px solid rgba(120,120,120,0.7);
+            border-radius: 4px;
+            padding: 14px 16px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s ease;
+        }
+        input:focus { border-color: var(--accent); background: #333333; box-shadow: 0 0 0 1px rgba(131,82,253,0.4); }
+
+        .btn-main {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.2rem;
+            transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-main:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .divider { text-align: center; margin: 2.5rem 0; position: relative; }
+        .divider-line { height: 1px; background: var(--border); width: 100%; }
+        .divider::after { content: "OR"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #0c0c14; padding: 0 15px; font-size: 0.75rem; font-weight: 900; color: #555; }
+
+        .google-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid rgba(148,163,184,0.8);
+            color: white;
+            padding: 13px 16px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+        }
+        .google-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Apply hover effects only on devices that actually support hover (desktops, some tablets) */
+        @media (hover: hover) {
+            .btn-main:hover { 
+                background: #6c3ff0; 
+                transform: translateY(-1px); 
+                box-shadow: 0 8px 18px rgba(0,0,0,0.6); 
+            }
+
+            .google-btn:hover { 
+                background: rgba(255,255,255,0.06); 
+                border-color: var(--accent); 
+            }
+        }
+
+        .dots { display: none; gap: 10px; }
+        .dot { width: 40px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+        .dot-fill { width: 0%; height: 100%; background: white; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-section {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="slider-wrapper">
+        <div class="slide active" style="background-color: white;"></div>
+        <div class="slide" style="background-image: url('abstract-simple-colors-8k-2560x1600.jpg')"></div>
+        
+        <div class="slider-overlay">
+            <div class="logo"><img src="1.png" alt="Upclient" class="logo-img" onerror="this.style.display='none'"></div>
+            <div>
+                <h2 class="hero-text" id="slideLabel">Capturing Moments, Creating Memories</h2>
+                <div class="dots">
+                    <div class="dot"><div class="dot-fill" id="fill0"></div></div>
+                    <div class="dot"><div class="dot-fill" id="fill1"></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-section">
+        <div class="form-card">
+            <div class="auth-logo">
+                <img src="1.png" alt="Upclient logo">
+            </div>
+            <h1 id="title">Create Account</h1>
+            <p class="sub-link" id="toggleP">Already have an account? <a onclick="toggle()">Log in</a></p>
+
+            <form id="authForm">
+                <div class="input-row" id="nameBox">
+                    <input type="text" id="fname" placeholder="First Name">
+                    <input type="text" id="lname" placeholder="Last Name">
+                </div>
+                <input type="email" id="email" placeholder="Email Address" required style="margin-bottom: 1rem;">
+                <input type="password" id="password" placeholder="Password" required style="margin-bottom: 1.5rem;">
+                <button type="submit" class="btn-main" id="btnText">Get Started</button>
+            </form>
+
+            <div class="divider"><div class="divider-line"></div></div>
+
+            <button class="google-btn" id="googleBtn">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20">
+                Continue with Google
+            </button>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithPopup, 
+            GoogleAuthProvider, 
+            onAuthStateChanged, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            updateProfile 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDJhtc3CgK4R-H_HVIZfbMptFoTafoWhRE",
+  authDomain: "vibecoders-gallery.firebaseapp.com",
+  projectId: "vibecoders-gallery",
+  storageBucket: "vibecoders-gallery.firebasestorage.app",
+  messagingSenderId: "989382382499",
+  appId: "1:989382382499:web:38fabeb67fb7d2a7bbc016",
+  measurementId: "G-QCRSCB56NP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        // 1. SILENT AUTH CHECK:
+        // We track if a manual login is currently happening to prevent 
+        // the page from auto-redirecting before Firebase finishes saving the user to the database.
+        let isManualLogin = false; 
+        
+        onAuthStateChanged(auth, user => { 
+            if(user && !isManualLogin) {
+                window.location.replace("home.html"); 
+            } else if(!user) {
+                // No user? Show the page smoothly
+                document.body.style.opacity = "1";
+            }
+        });
+
+        let isLogin = false;
+        window.toggle = () => {
+            isLogin = !isLogin;
+            document.getElementById('title').innerText = isLogin ? "Welcome Back" : "Create Account";
+            document.getElementById('btnText').innerText = isLogin ? "Sign In" : "Get Started";
+            document.getElementById('nameBox').style.display = isLogin ? "none" : "flex";
+            document.getElementById('toggleP').innerHTML = isLogin ? 'New here? <a onclick="toggle()">Sign up</a>' : 'Already have an account? <a onclick="toggle()">Log in</a>';
+        };
+
+        document.getElementById('authForm').onsubmit = async (e) => {
+            e.preventDefault();
+            isManualLogin = true; // Stop early redirect
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const fname = document.getElementById('fname').value;
+            const lname = document.getElementById('lname').value;
+
+            try {
+                if(!isLogin) {
+                    const res = await createUserWithEmailAndPassword(auth, email, pass);
+                    const fullName = (fname + " " + lname).trim();
+                    await updateProfile(res.user, { 
+                        displayName: fullName 
+                    });
+                    
+                    // SAVE USER TO FIRESTORE SO ADMIN CAN SEE THEM
+                    await setDoc(doc(db, "users", res.user.uid), {
+                        email: email,
+                        name: fullName,
+                        role: "Standard User",
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    });
+                } else {
+                    const res = await signInWithEmailAndPassword(auth, email, pass);
+                    // UPDATE LAST LOGIN TIME and ensure email is saved (in case they signed up before we added the database code)
+                    await setDoc(doc(db, "users", res.user.uid), {
+                        email: res.user.email,
+                        role: "Standard User",
+                        lastLogin: new Date().toISOString()
+                    }, { merge: true });
+                }
+                window.location.href = "home.html";
+            } catch (err) { 
+                isManualLogin = false; // Reset on failure
+                alert("Authentication Failed: " + err.message); 
+            }
+        };
+
+        document.getElementById('googleBtn').onclick = async () => {
+            isManualLogin = true; // Stop early redirect
+            try {
+                const res = await signInWithPopup(auth, provider);
+                
+                // Save/update Google user in Firestore (merge:true ensures we don't overwrite if they already exist)
+                await setDoc(doc(db, "users", res.user.uid), {
+                    email: res.user.email,
+                    name: res.user.displayName,
+                    role: "Standard User",
+                    lastLogin: new Date().toISOString()
+                }, { merge: true });
+
+                window.location.href = "home.html";
+            } catch (err) {
+                isManualLogin = false; // Reset on failure
+                console.error("Google Sign-In Error:", err);
+                alert("Google Sign-In Failed: " + err.message);
+            }
+        };
+
+        // Responsive Slider logic
+        const slides = document.querySelectorAll('.slide');
+        const fills = [document.getElementById('fill0'), document.getElementById('fill1')];
+        let cur = 0;
+        function rotate() {
+            slides.forEach(s => s.classList.remove('active'));
+            fills.forEach(f => { f.style.transition = 'none'; f.style.width = '0%'; });
+            
+            slides[cur].classList.add('active');
+            setTimeout(() => {
+                fills[cur].style.transition = 'width 5s linear';
+                fills[cur].style.width = '100%';
+            }, 50);
+            
+            cur = (cur + 1) % slides.length;
+        }
+        rotate(); setInterval(rotate, 5000);
+    </script>
+</body>
+</html>

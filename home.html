@@ -1,0 +1,1703 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Where work happens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --brand: #0d6efd; --bg: #000000; --surface: #111111; --surface2: #1a1a1a; --border: #222222;
+            --brand-bold: #3b82f6;
+            --text: #ffffff;
+            --nav-ht: 80px;
+        }
+        html { scroll-behavior: smooth; background: var(--bg); }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        #premium-bg { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; pointer-events: none; overflow: hidden; }
+        body { color: var(--text); background: transparent; opacity: 0; transition: opacity 0.5s ease; min-height: 100vh; position: relative; overflow-x: hidden; }
+        main { max-width: 1200px; margin: 0 auto; width: 100%; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Navbar */
+        .navbar { display: flex; align-items: center; justify-content: space-between; height: var(--nav-ht); padding: 0 2rem; position: sticky; top: 0; background: rgba(0, 0, 0, 0.98); border-bottom: none; z-index: 1000; transition: box-shadow 0.3s, background 0.3s; }
+        .navbar.scrolled { box-shadow: 0 8px 30px rgba(0,0,0,0.4); background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .nav-left { display: flex; align-items: center; gap: 3.5rem; }
+        
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-wrap img { height: 70px; border-radius: 4px; object-fit: contain; }
+
+        /* Dropdowns */
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { display: flex; align-items: center; gap: 2px; background: none; border: none; font-size: 17px; font-weight: 600; color: var(--text); cursor: pointer; padding: 10px 0; transition: color 0.2s; }
+        .dropbtn svg.chevron { width: 10px; height: 10px; margin-top: 2px; transition: transform 0.3s ease; }
+        .dropbtn svg.icon { width: 18px; height: 18px; margin-right: 6px; color: var(--brand-bold); transition: color 0.2s; }
+        
+        .dropdown-content { visibility: hidden; opacity: 0; transform: translateY(10px); position: absolute; background-color: var(--surface); min-width: 250px; box-shadow: 0px 8px 24px rgba(0,0,0,0.6); z-index: 1000; border-radius: 8px; top: 100%; left: 0; padding: 12px 0; border: 1px solid var(--border); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dropdown-content a { color: var(--text); padding: 10px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 15px; transition: background 0.2s, color 0.2s; }
+        .dropdown-content a svg.sub-icon { width: 18px; height: 18px; color: #64748b; transition: color 0.2s; flex-shrink: 0; }
+        .dropdown-content a:hover { background-color: var(--surface2); color: var(--brand-bold); }
+        .dropdown-content a:hover svg.sub-icon { color: var(--brand-bold); }
+        .dropdown:hover .dropdown-content { visibility: visible; opacity: 1; transform: translateY(0); }
+        
+        .dropdown:hover .dropbtn { color: var(--brand-bold); }
+        .dropdown:hover .dropbtn svg.chevron { transform: rotate(180deg); }
+        .nav-link-simple { font-size: 17px; font-weight: 600; color: var(--text); padding: 10px 0; display: flex; align-items: center; transition: color 0.2s; }
+        .nav-link-simple svg.icon { width: 18px; height: 18px; margin-right: 6px; color: var(--brand-bold); transition: color 0.2s; }
+        .nav-link-simple:hover { color: var(--brand-bold); }
+        
+        .nav-right { display: flex; align-items: center; gap: 1.25rem; font-size: 17px; font-weight: 600; }
+        .hamburger { display: none; background: none; border: none; cursor: pointer; color: var(--text); padding: 8px; }
+        
+        /* Search */
+        .search-container { display: flex; align-items: center; background: var(--surface2); border-radius: 20px; padding: 6px 12px; border: 1px solid transparent; transition: all 0.2s ease; }
+        .search-container:focus-within { background: var(--surface); border-color: var(--brand-bold); box-shadow: 0 0 0 3px rgba(97, 31, 105, 0.1); }
+        .search-icon { color: #616061; }
+        .search-input { border: none; background: transparent; outline: none; padding-left: 8px; font-size: 14px; width: 140px; transition: width 0.2s; color: var(--text); }
+        .search-input:focus { width: 220px; }
+        .search-input::placeholder { color: #64748b; }
+
+        /* Buttons */
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 30px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; border: none; transition: background 0.2s, color 0.2s; }
+        .btn-outline { border: 1px solid var(--brand-bold); color: var(--brand-bold); background: transparent; }
+        .btn-outline:hover { box-shadow: inset 0 0 0 1px var(--brand-bold); }
+        .btn-solid { background: var(--brand-bold); color: white; }
+        .btn-solid:hover { background: var(--brand); }
+        .btn i { font-size: 14px; }
+        
+        /* Hero */
+        .hero { text-align: center; padding: 5rem 1rem 3rem; }
+        .hero h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -1px; margin-bottom: 2rem; color: var(--text); line-height: 1.2; }
+        .hero h1 span { color: var(--brand-bold); }
+        .hero .btn { padding: 16px 36px; font-size: 14px; border-radius: 40px; letter-spacing: 1px; }
+        .hero .btn i { font-size: 16px; }
+        .hero-sub { margin-top: 2rem; font-size: 17px; font-weight: 600; color: var(--text); }
+        
+        /* Partner Logos Loop */
+        .trusted-by { text-align: center; margin-bottom: 5rem; overflow: hidden; padding: 0 1rem; }
+        .trusted-by p { font-size: 14px; font-weight: 700; color: #616061; letter-spacing: 1px; margin-bottom: 2rem; text-transform: uppercase; }
+        .logo-track { display: flex; overflow: hidden; position: relative; width: 100%; max-width: 1000px; margin: 0 auto; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+        .logo-loop { display: flex; animation: scroll-logos 25s linear infinite; width: max-content; }
+        /* We wrap logos in a container to loop smoothly */
+        .logo-group { display: flex; align-items: center; justify-content: space-around; min-width: 100%; gap: 2rem; padding-right: 2rem; }
+        .logo-group img { height: 35px; min-width: 100px; object-fit: contain; filter: grayscale(100%) opacity(0.6); transition: filter 0.2s, opacity 0.2s; }
+        .logo-group img:hover { filter: grayscale(0%) opacity(1); }
+        @keyframes scroll-logos { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        /* Image Placeholder */
+        .hero-image-wrapper { max-width: 1240px; margin: 0 auto 5rem; text-align: center; padding: 0 1rem; position: relative; }
+        .hero-image-wrapper::before { content: ''; position: absolute; z-index: -1; filter: blur(70px); opacity: 0.6; pointer-events: none; top: -1rem; bottom: -1rem; left: 0; right: 0; background: linear-gradient(to right, var(--brand-bold), var(--brand), var(--brand-bold)); border-radius: 24px; }
+        .hero-image-placeholder { width: 100%; height: auto; min-height: 300px; object-fit: cover; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.8); border: 1px solid rgba(0,0,0,0.05); display: block;  position: relative; z-index: 1; }
+
+        /* Certified Excellence Services Section */
+        .cert-services { padding: 8rem 1rem 5rem; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+        .cert-header-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; gap: 2rem; }
+        .cert-left { max-width: 500px; }
+        .cert-suptitle { color: var(--brand-bold); font-size: 1.1rem; font-weight: 500; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
+        .cert-suptitle::before { content: '/'; color: var(--brand-bold); font-weight: 800; font-size: 1.3rem; margin-right: 2px; }
+        .cert-title { font-size: clamp(3rem, 6vw, 4.8rem); font-weight: 600; color: var(--text); line-height: 1.05; letter-spacing: -1.5px; }
+        
+        .cert-right { max-width: 480px; text-align: left; }
+        .cert-right p { font-size: 1.15rem; color: #94a3b8; line-height: 1.6; margin-bottom: 2rem; font-weight: 500; }
+        .cert-links { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+        .cert-links a { color: var(--brand-bold); font-weight: 700; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 8px; transition: color 0.3s; }
+        .cert-links a:hover { color: var(--brand); }
+        
+        .cert-gallery { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; padding-bottom: 2rem; }
+        
+        .cert-card { position: relative; flex: 1 1 300px; width: 100%; max-width: 380px; height: 320px; border-radius: 20px 20px 0 20px; overflow: hidden; background: var(--brand-bold); cursor: pointer; }
+        .cert-card-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; filter: grayscale(100%); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .cert-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 70%; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 100%); pointer-events: none; transition: opacity 0.5s; }
+        
+        .cert-card-text { position: absolute; bottom: 1.5rem; left: 1.5rem; color: #ffffff; font-size: 1.15rem; font-weight: 700; line-height: 1.3; max-width: 70%; z-index: 2; transition: all 0.3s; }
+        
+        /* Inner corner cutout simulation with reliable radial-gradient approach */
+        .cert-btn-wrap {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 102px;
+            height: 102px;
+            padding-right: 2px;
+            padding-bottom: 2px;
+            background: var(--surface);
+            border-top-left-radius: 30px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* The top inverted corner piece */
+        .cert-btn-wrap::before {
+            content: '';
+            position: absolute;
+            bottom: calc(100% - 1px);
+            right: 2px;
+            width: 30px;
+            height: 31px;
+            background: radial-gradient(circle at top left, transparent 29.5px, var(--bg) 30px);
+            pointer-events: none;
+        }
+        
+        /* The left inverted corner piece */
+        .cert-btn-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: calc(100% - 1px);
+            width: 31px;
+            height: 30px;
+            background: radial-gradient(circle at top left, transparent 29.5px, var(--bg) 30px);
+            pointer-events: none;
+        }
+        
+        .cert-btn { width: 60px; height: 60px; border-radius: 50%; background: var(--brand-bold); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: all 0.3s ease; position: relative; z-index: 3; }
+        
+        /* Hovers */
+        .cert-card:hover .cert-card-img { transform: scale(1.05); filter: grayscale(0%); opacity: 0.85; }
+        .cert-card:hover .cert-card-text { color: #ffffff; transform: translateY(-3px); }
+        .cert-card:hover .cert-btn { background: var(--brand); color: #ffffff; }
+
+        @media (max-width: 1024px) {
+            .cert-header-wrap { flex-direction: column; align-items: flex-start; }
+            .cert-right { max-width: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .cert-gallery { flex-direction: column; align-items: center; }
+            .cert-card { width: 100%; max-width: 100%; height: 320px; flex: 1 1 auto; }
+        }
+        
+        /* Fade-in up Animation */
+        .fade-in-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .fade-in-up.in-view { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.2s; }
+        .delay-2 { transition-delay: 0.4s; }
+
+        /* How We Work Section */
+        .hww-section { padding: 6rem 1rem; max-width: 1200px; margin: 0 auto; }
+        .hww-header-new { 
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; gap: 2rem; 
+            flex-direction: row-reverse;
+        }
+        .hww-header-new .cert-left { text-align: right; }
+        .hww-header-new .cert-suptitle { justify-content: flex-end; }
+        .hww-header-new .cert-suptitle::before { content: ''; margin: 0; }
+        .hww-header-new .cert-suptitle::after { content: '/'; color: var(--brand-bold); font-weight: 800; font-size: 1.3rem; margin-left: 6px; }
+
+        @media (max-width: 1024px) {
+            .hww-header-new { flex-direction: column; align-items: flex-end; }
+            .hww-header-new .cert-right { text-align: right; }
+            .hww-header-new .cert-links { justify-content: flex-end; }
+        }
+        @media (max-width: 768px) {
+            .hww-header-new { flex-direction: column-reverse; align-items: flex-start; }
+            .hww-header-new .cert-left { text-align: left; }
+            .hww-header-new .cert-suptitle { justify-content: flex-start; }
+            .hww-header-new .cert-suptitle::after { content: ''; margin: 0; }
+            .hww-header-new .cert-suptitle::before { content: '/'; color: var(--brand-bold); font-weight: 800; font-size: 1.3rem; margin-right: 6px; }
+            .hww-header-new .cert-right { text-align: left; }
+            .hww-header-new .cert-links { justify-content: flex-start; }
+        }
+        
+        .hww-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; text-align: left; }
+        .hww-card { background: var(--surface2); border-radius: 24px; padding: 2rem 1.5rem; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease; display: flex; flex-direction: column; }
+        .hww-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .hww-card h3 { font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 0.8rem; }
+        .hww-card p { font-size: 0.95rem; color: #94a3b8; line-height: 1.6; margin-bottom: 2.5rem; }
+        
+        /* Inner Mockup Cards */
+        .hww-mockup { background: var(--surface); border-radius: 16px; padding: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.03); flex-grow: 1; display: flex; flex-direction: column; transition: box-shadow 0.3s; }
+        .hww-card:hover .hww-mockup { box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+        
+        /* Mockup 1: Connect */
+        .mockup-header { font-size: 0.85rem; font-weight: 600; color: #94a3b8; margin-bottom: 1.5rem; }
+        .mockup-icon-center { width: 50px; height: 50px; background: rgba(61,0,184,0.08); color: var(--brand-bold); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 2rem; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .hww-card:hover .mockup-icon-center { transform: scale(1.15); background: var(--brand-bold); color: #ffffff; }
+        .mockup-logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; color: #64748b; font-size: 1.5rem; }
+        .mockup-btn { background: var(--brand-bold); color: #ffffff; text-align: center; padding: 12px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; transition: background 0.3s; }
+        
+        /* Mockup 2: List */
+        .mockup-list-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--surface2); border-radius: 12px; margin-bottom: 0.8rem; transition: transform 0.2s; }
+        .mockup-list-item:hover { transform: translateX(5px); background: #f0f2f5; }
+        .mockup-list-item:last-child { margin-bottom: 0; }
+        .ml-icon { width: 40px; height: 40px; background: var(--surface); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--brand-bold); box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .ml-text strong { display: block; font-size: 0.9rem; color: #e2e8f0; margin-bottom: 2px; }
+        .ml-text span { font-size: 0.75rem; color: #64748b; }
+        
+        /* Mockup 3: Chart */
+        .mockup-chart { display: flex; align-items: flex-end; justify-content: space-between; height: 100px; padding: 0.5rem 0; gap: 8px; margin-bottom: 0.5rem; }
+        .mockup-chart .bar { flex: 1; background: rgba(61,0,184,0.15); border-radius: 4px 4px 0 0; position: relative; transition: height 1s ease-out, background 0.3s; }
+        .mockup-chart .bar:nth-child(even) { background: var(--brand-bold); }
+        .hww-card:hover .mockup-chart .bar { filter: brightness(1.1); }
+        .mockup-chart-footer { display: flex; align-items: center; gap: 1rem; margin-top: auto; border-top: 1px solid var(--border); padding-top: 1rem; }
+        .mockup-chart-footer strong { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+        .mockup-chart-footer span { font-size: 0.75rem; color: #94a3b8; line-height: 1.4; }
+        
+        @media (max-width: 900px) {
+            .nav-right .btn-outline, .nav-right .btn-solid, .search-container { display: none; }
+            .hero h1 { font-size: 2.2rem; }
+            
+            /* Mobile Nav Overlay */
+            .hamburger { display: block; z-index: 101; position: relative; transition: color 0.3s; }
+            .hamburger line { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center; }
+            .hamburger.open .h-line-1 { transform: translateY(6px) rotate(45deg); }
+            .hamburger.open .h-line-2 { opacity: 0; }
+            .hamburger.open .h-line-3 { transform: translateY(-6px) rotate(-45deg); }
+            
+            .nav-links { 
+                position: absolute; top: var(--nav-ht); left: 0; width: 100%; 
+                background: var(--surface); flex-direction: column; align-items: flex-start; 
+                padding: 1.5rem 2rem; box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+                gap: 1rem; border-top: 1px solid var(--border); 
+                /* Animation props */
+                visibility: hidden; opacity: 0; transform: translateY(-15px); pointer-events: none;
+                transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease;
+            }
+            .nav-links.active { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
+            
+            .dropdown { width: 100%; }
+            .dropbtn, .nav-link-simple { width: 100%; justify-content: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+            .dropbtn svg.chevron { margin-left: auto; } /* push chevron to right */
+            
+            /* Mobile Accordion Smooth Dropdowns */
+            .dropdown-content { 
+                position: static; visibility: visible; opacity: 1; transform: none; box-shadow: none; border: none; 
+                padding: 0 0 0 26px; max-height: 0; overflow: hidden; pointer-events: none;
+                transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease;
+            }
+            .dropdown:hover .dropdown-content { max-height: 0; padding: 0 0 0 26px; pointer-events: none; } /* Override desktop hover */
+            .dropdown.open .dropdown-content { max-height: 350px; padding: 10px 0 15px 26px; pointer-events: auto; }
+            .dropdown.open:hover .dropdown-content { max-height: 350px; padding: 10px 0 15px 26px; pointer-events: auto; }
+            .dropdown.open .dropbtn { color: var(--brand-bold); }
+            .dropdown.open .dropbtn svg.chevron { transform: rotate(180deg); }
+        }
+
+        /* ----- Portfolio Section ----- */
+        .portfolio-section { padding: 8rem 1rem 6rem; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+        .portfolio-header { text-align: center; margin-bottom: 4rem; }
+        .portfolio-suptitle { color: var(--brand-bold); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 1rem; }
+        .portfolio-suptitle::before, .portfolio-suptitle::after { content: '/'; font-weight: 800; font-size: 1.3rem; }
+        .portfolio-title { font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 700; color: var(--text); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 1.5rem; }
+        
+        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 2rem; }
+        
+        .portfolio-card {
+            position: relative; border-radius: 24px; overflow: hidden; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); background: var(--surface);
+            aspect-ratio: 4/3; transform: perspective(1000px) translateY(0);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.6s ease;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0);
+            isolation: isolate; /* Ensures inner elements respect border-radius */
+        }
+        
+        .portfolio-card:hover {
+            transform: perspective(1000px) translateY(-12px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+        }
+        
+        .portfolio-img {
+            width: 100%; height: 100%; object-fit: cover; opacity: 0.85;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
+        }
+        
+        .portfolio-card:hover .portfolio-img { transform: scale(1.08); opacity: 0.4; }
+        
+        .portfolio-content {
+            position: absolute; bottom: 0; left: 0; right: 0; padding: 2.5rem 2rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 60%, transparent 100%);
+            color: #ffffff; transform: translateY(30px); opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        
+        .portfolio-card:hover .portfolio-content { transform: translateY(0); opacity: 1; }
+        
+        .portfolio-category { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #a575ff; margin-bottom: 0.5rem; display: block; transform: translateY(15px); opacity: 0; transition: transform 0.4s ease 0.1s, opacity 0.4s ease 0.1s; }
+        .portfolio-card:hover .portfolio-category { transform: translateY(0); opacity: 1; }
+        
+        .portfolio-name { font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem; line-height: 1.2; transform: translateY(15px); opacity: 0; transition: transform 0.4s ease 0.15s, opacity 0.4s ease 0.15s; }
+        .portfolio-card:hover .portfolio-name { transform: translateY(0); opacity: 1; }
+        
+        .portfolio-link { display: inline-flex; align-items: center; gap: 8px; color: #ffffff; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; transform: translateY(15px); opacity: 0; transition: transform 0.4s ease 0.2s, opacity 0.4s ease 0.2s, color 0.3s; }
+        .portfolio-link:hover { color: #a575ff; }
+        .portfolio-card:hover .portfolio-link { transform: translateY(0); opacity: 1; }
+        
+        /* Floating Hint inside card visible BEFORE hover */
+        .portfolio-hint { position: absolute; bottom: 1.5rem; right: 1.5rem; background: rgba(255,255,255,0.9); color: var(--text); padding: 10px 18px; border-radius: 30px; font-size: 0.85rem; font-weight: 700; z-index: 10; display: flex; align-items: center; gap: 8px; transition: opacity 0.4s ease, transform 0.4s ease;  box-shadow: 0 4px 15px rgba(0,0,0,0.8); pointer-events: none; }
+        .portfolio-card:hover .portfolio-hint { opacity: 0; transform: translateY(-10px); }
+
+        /* General UI for responsive grid */
+        @media (max-width: 768px) {
+            .portfolio-title { font-size: 2.2rem; }
+            .portfolio-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ----- Pricing Section ----- */
+        .pricing-section { padding: 8rem 1rem 6rem; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+        .pricing-header { text-align: center; margin-bottom: 4rem; }
+        .pricing-suptitle { color: var(--brand-bold); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 1rem; }
+        .pricing-suptitle::before, .pricing-suptitle::after { content: '/'; font-weight: 800; font-size: 1.3rem; }
+        .pricing-title { font-size: clamp(2.8rem, 5vw, 4.2rem); font-weight: 700; color: var(--text); letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 1.5rem; }
+        
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: center; }
+        
+        .pricing-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.5s ease;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+        
+        .pricing-card.popular {
+            background: var(--brand-bold);
+            color: #ffffff;
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(61, 0, 184, 0.2);
+            border: none;
+        }
+        
+        .pricing-card.popular:hover {
+            transform: scale(1.05) translateY(-15px);
+            box-shadow: 0 30px 60px rgba(61, 0, 184, 0.3);
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: -18px;
+            right: 2rem;
+            background: #111;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.15);
+            z-index: 10;
+        }
+        
+        .popular-badge i { color: #a575ff; filter: drop-shadow(0 0 6px rgba(165,117,255,0.8)); margin-top: -1px; }
+        
+        .popular-badge::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        .pricing-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; position: relative; z-index: 2; }
+        .pricing-card:not(.popular) .pricing-name { color: #e2e8f0; }
+        
+        .pricing-price { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 4px; position: relative; z-index: 2; }
+        .pricing-currency { font-size: 1.5rem; margin-top: 8px; }
+        .pricing-period { font-size: 1rem; font-weight: 500; opacity: 0.7; align-self: flex-end; margin-bottom: 12px; }
+        
+        .pricing-desc { font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; opacity: 0.8; padding-bottom: 2rem; border-bottom: 1px solid rgba(0,0,0,0.1); position: relative; z-index: 2; }
+        .pricing-card.popular .pricing-desc { border-bottom-color: rgba(255,255,255,0.2); }
+        
+        .pricing-features { list-style: none; margin-bottom: 2.5rem; flex-grow: 1; position: relative; z-index: 2; }
+        .pricing-features li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 1rem; font-size: 0.95rem; font-weight: 500; }
+        .pricing-features li i { font-size: 1.1rem; margin-top: 2px; }
+        .pricing-card:not(.popular) .pricing-features li i { color: var(--brand-bold); }
+        .pricing-card.popular .pricing-features li i { color: #a575ff; }
+        
+        .pricing-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-block;
+            position: relative; z-index: 2;
+        }
+        
+        .pricing-card:not(.popular) .pricing-btn { background: var(--surface2); color: var(--text); text-decoration: none; }
+        .pricing-card:not(.popular) .pricing-btn:hover { background: var(--brand-bold); color: #ffffff; box-shadow: 0 10px 20px rgba(61,0,184,0.3); }
+        
+        .pricing-card.popular .pricing-btn { background: var(--surface); color: var(--brand-bold); text-decoration: none; }
+        .pricing-card.popular .pricing-btn:hover { background: #a575ff; color: #ffffff; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        /* Fancy Hover Glow for Pricing Cards */
+        .pricing-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(61,0,184,0.05), rgba(165,117,255,0.1));
+            z-index: 0; opacity: 0; transition: opacity 0.5s ease;
+            border-radius: 24px;
+        }
+        .pricing-card.popular::before {
+            background: linear-gradient(135deg, rgba(0,0,0,0.2), transparent);
+            opacity: 1; pointer-events: none;
+        }
+        .pricing-card:hover::before { opacity: 1; }
+
+        @media (max-width: 1024px) {
+            .pricing-card.popular { transform: none; }
+            .pricing-card.popular:hover { transform: translateY(-15px); }
+        }
+
+        /* ----- Modern Interactive Why Choose Us Section ----- */
+        .wcu-section { padding: 8rem 1rem; position: relative; overflow: hidden; margin-top: 2rem; }
+        
+        .wcu-container {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; gap: 5rem; align-items: stretch;
+            flex-wrap: wrap;
+        }
+        
+        .wcu-left { flex: 1; min-width: 320px; display: flex; flex-direction: column; justify-content: center; }
+        .wcu-suptitle { color: var(--brand-bold); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .wcu-suptitle::before { content: ''; width: 24px; height: 2px; background: var(--brand-bold); }
+        .wcu-left h2 { font-size: clamp(2.5rem, 4vw, 3.8rem); font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; letter-spacing: -1px; color: var(--text); }
+        .wcu-left p { color: #94a3b8; font-size: 1.15rem; line-height: 1.7; margin-bottom: 2.5rem; }
+        .wcu-btn { display: inline-flex; align-items: center; gap: 10px; color: var(--brand-bold); background: var(--surface); font-weight: 600; font-size: 1.05rem; padding: 16px 32px; border: 1px solid #e0e0e0; border-radius: 40px; transition: all 0.3s ease; text-decoration: none; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .wcu-btn:hover { background: var(--brand-bold); color: #ffffff; border-color: var(--brand-bold); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(61, 0, 184, 0.25); }
+        
+        /* High-End Bento Grid Layout */
+        .wcu-right { 
+            flex: 1.2; 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 1.5rem; 
+        }
+        
+        .wcu-card {
+            background: #fafafa;
+            padding: 2.5rem;
+            border-radius: 24px;
+            display: flex; flex-direction: column;
+            transition: background 0.4s ease, transform 0.4s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+        
+        .wcu-card:hover {
+            background: #f0f0f0;
+            transform: scale(1.02);
+        }
+        
+        .wcu-icon-wrapper {
+            width: 50px; height: 50px; 
+            background: var(--surface);
+            border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.02);
+            color: var(--text); font-size: 1.2rem;
+            transition: all 0.4s ease;
+        }
+
+        .wcu-card:hover .wcu-icon-wrapper {
+            color: var(--brand-bold);
+            transform: translateY(-3px);
+        }
+        
+        .wcu-card h3 { font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem; letter-spacing: -0.5px; }
+        .wcu-card p { color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin: 0; }
+        
+        /* Grid Span adjustments */
+        .wcu-card:nth-child(1) { grid-column: span 2; background: #f6f3ff; border-color: rgba(61, 0, 184, 0.05); }
+        .wcu-card:nth-child(1) .wcu-icon-wrapper { color: var(--brand-bold); }
+        .wcu-card:nth-child(1) h3 { font-size: 1.5rem; }
+        .wcu-card:nth-child(1) p { font-size: 1.05rem; max-width: 80%; }
+        
+        .wcu-card:nth-child(4) { grid-column: span 2; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding: 2rem 2.5rem; }
+        .wcu-card:nth-child(4) .wcu-icon-wrapper { margin-bottom: 0; flex-shrink: 0; }
+        .wcu-card:nth-child(4) .text-group { display: flex; flex-direction: column; flex: 1; }
+        
+        @media (max-width: 900px) {
+            .wcu-container { flex-direction: column; gap: 3rem; }
+            .wcu-right { grid-template-columns: 1fr; }
+            .wcu-card:nth-child(1), .wcu-card:nth-child(4) { grid-column: span 1; }
+            .wcu-card:nth-child(4) { flex-direction: column; align-items: flex-start; }
+            .wcu-card:nth-child(4) .wcu-icon-wrapper { margin-bottom: 1.5rem; }
+        }
+
+        /* ----- Professional Infinite Testimonials Section ----- */
+        .testimonials-section { padding: 8rem 0; overflow: hidden; position: relative; background: var(--bg); }
+        .testimonials-header { text-align: center; margin-bottom: 4rem; padding: 0 1rem; }
+        .testimonials-suptitle { color: var(--brand-bold); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+        .testimonials-suptitle::before, .testimonials-suptitle::after { content: ''; width: 20px; height: 2px; background: var(--brand-bold); }
+        .testimonials-title { font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 800; color: var(--text); letter-spacing: -1px; margin-bottom: 1rem; }
+        .testimonials-desc { color: #94a3b8; font-size: 1.15rem; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+        .marquee-container {
+            position: relative; width: 100vw; margin-left: calc(-50vw + 50%); display: flex; flex-direction: column; gap: 1.5rem;
+            /* Wider black area ensures cards stay fully visible longer, while still fading out at the edge */
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            padding: 1rem 0;
+            overflow: hidden;
+        }
+
+        .marquee-track {
+            display: flex; gap: 1.5rem; width: max-content;
+            animation: scroll-marquee 40s linear infinite;
+        }
+
+        .marquee-track.reverse { animation: scroll-marquee-reverse 45s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
+
+        @keyframes scroll-marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-50% - 0.75rem)); }
+        }
+        @keyframes scroll-marquee-reverse {
+            0% { transform: translateX(calc(-50% - 0.75rem)); }
+            100% { transform: translateX(0); }
+        }
+
+        .testimonial-card {
+            width: 360px; background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.05); border-radius: 16px;
+            padding: 2rem; display: flex; flex-direction: column; gap: 1.2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease, box-shadow 0.4s ease;
+            cursor: grab;
+        }
+        .testimonial-card:active { cursor: grabbing; }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 20px 50px rgba(61, 0, 184, 0.08);
+            border-color: rgba(61, 0, 184, 0.1);
+        }
+
+        .t-stars { color: #FFB800; font-size: 0.9rem; display: flex; gap: 4px; }
+        .t-quote { font-size: 1rem; line-height: 1.6; color: #cbd5e1; flex-grow: 1; }
+        .t-author { display: flex; align-items: center; gap: 1rem; margin-top: auto; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 1.25rem; }
+        .t-avatar { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .t-info h4 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+        .t-info p { font-size: 0.85rem; color: #94a3b8; margin: 0; }
+        .t-logo { margin-left: auto; color: #aaa; font-size: 1.3rem; opacity: 0.5; }
+
+        @media (max-width: 768px) {
+            .testimonial-card { width: 300px; padding: 1.5rem; }
+        }
+
+        /* ----- Leave a Review Section (Professional Split Layout) ----- */
+        .review-section {
+            max-width: 1200px; margin: 4rem auto 6rem;
+            background: var(--surface);
+            border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 5px 15px rgba(0,0,0,0.03);
+            position: relative; overflow: hidden; transform: translateY(0); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border: 1px solid rgba(0,0,0,0.03);
+            z-index: 10;
+            display: flex;
+            align-items: stretch;
+        }
+        .review-section:hover { box-shadow: 0 25px 50px rgba(41, 0, 128, 0.1); transform: translateY(-5px); }
+        
+        .review-image-col {
+            flex: 1;
+            position: relative;
+            background: url("https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80") center/cover no-repeat;
+            min-height: 100%;
+        }
+        .review-image-col::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(61,0,184,0.3) 0%, rgba(41, 0, 128, 0.7) 100%);
+        }
+        .review-image-content {
+            position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 2.5rem; color: #ffffff;
+        }
+        .review-image-content h3 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.2; letter-spacing: -0.4px; }
+        .review-image-content p { font-size: 0.95rem; opacity: 0.9; line-height: 1.6; }
+        
+        .review-content-col {
+            flex: 1.2;
+            padding: 1.5rem 3rem;
+            position: relative;
+            background: var(--surface);
+        }
+
+        .review-header { text-align: left; margin-bottom: 1rem; }
+        .review-title { font-size: 1.6rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; letter-spacing: -0.5px; }
+        .review-desc { color: #94a3b8; font-size: 0.95rem; line-height: 1.5; }
+        
+        .review-form { display: flex; flex-direction: column; gap: 0.8rem; position: relative; z-index: 2; transition: opacity 0.4s ease; }
+        
+        /* Input wrappers for animation */
+        .input-group { position: relative; width: 100%; transition: transform 0.3s ease; }
+        .input-group:focus-within { transform: scale(1.02); }
+        
+        .review-input, .review-textarea {
+            width: 100%; padding: 10px 14px;
+            border: 2px solid #eef0f5; border-radius: 8px;
+            font-size: 0.95rem; color: #e2e8f0; background: #fafbfc;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); outline: none;
+            font-family: inherit;
+        }
+        .review-textarea { resize: vertical; min-height: 55px; max-height: 250px; }
+        .review-input::placeholder, .review-textarea::placeholder { color: #a0a5b1; transition: opacity 0.3s; }
+        .review-input:focus::placeholder, .review-textarea:focus::placeholder { opacity: 0; }
+        
+        .review-input:focus, .review-textarea:focus { 
+            border-color: var(--brand-bold); background: var(--surface);
+            box-shadow: 0 0 0 4px rgba(61,0,184,0.08), 0 4px 12px rgba(0,0,0,0.03); 
+        }
+        
+        .review-btn {
+            background: var(--brand-bold); color: #ffffff; font-size: 0.95rem; font-weight: 700;
+            padding: 12px 24px; border: none; border-radius: 30px; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            align-self: flex-start; display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; width: auto; min-width: 150px; margin-top: 0.2rem;
+            box-shadow: 0 4px 14px rgba(61, 0, 184, 0.2);
+        }
+        .review-btn i { font-size: 0.9rem; transition: transform 0.3s ease; }
+        .review-btn:hover { background: var(--brand); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(61, 0, 184, 0.3); }
+        .review-btn:hover i { transform: translateX(4px); }
+        .review-success { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+        .review-success.active { opacity: 1; pointer-events: auto; }
+        .rs-icon { width: 70px; height: 70px; background: linear-gradient(135deg, #e6fced, #c6f7d4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #008736; font-size: 30px; margin-bottom: 1.5rem; transform: scale(0) rotate(-45deg); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.5); box-shadow: 0 10px 20px rgba(0, 135, 54, 0.1); }
+        .review-success.active .rs-icon { transform: scale(1) rotate(0); transition-delay: 0.1s; }
+        .rs-title { font-size: 1.5rem; font-weight: 800; color: var(--text); margin-bottom: 0.3rem; transform: translateY(10px); opacity: 0; transition: all 0.4s ease 0.2s; }
+        .rs-desc { color: #94a3b8; text-align: center; font-size: 0.95rem; max-width: 85%; line-height: 1.5; transform: translateY(10px); opacity: 0; transition: all 0.4s ease 0.3s; }
+        .review-success.active .rs-title, .review-success.active .rs-desc { transform: translateY(0); opacity: 1; }
+
+        @media (max-width: 768px) {
+            .review-section { flex-direction: column; max-width: 500px; margin: 2rem auto 4rem; }
+            .review-image-col { min-height: 200px; }
+            .review-image-content { padding: 2rem; }
+            .review-content-col { padding: 2.5rem 2rem; }
+            .review-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="premium-bg"></canvas>
+
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo-wrap">
+                <!-- Image placeholder for your actual logo -->
+                <img src="Orange and Black Abstract Color Block Entrepreneurs Logo.png" alt="Your Company Logo" id="companyLogo">
+            </div>
+            
+            <div class="nav-links" id="navLinks">
+                <!-- Dropdown 1: Features -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg> Features <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Team Collaboration</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Channels & Messaging</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> File Sharing</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg> Integrations</a>
+                    </div>
+                </div>
+                
+                <!-- Dropdown 2: Solutions -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg> Solutions <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> For Engineering</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg> For IT</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> For Sales</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 22 12 17 22 22 12 2"></polygon></svg> For Marketing</a>
+                    </div>
+                </div>
+                
+                
+                
+                <!-- Dropdown 3: Resources -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Resources <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Help Center</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Blog</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Events & Webinars</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> Developers API</a>
+                    </div>
+                </div>
+                
+                
+                
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <!-- Functional Search Input -->
+            <form action="#" method="GET" class="search-container" id="searchForm">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" class="search-input" placeholder="Search across workspace..." name="q" required>
+            </form>
+            
+            <a href="#" id="signOutBtn" class="nav-link-simple">Logout</a>
+           
+            <button class="btn btn-solid">
+                <i class="fa fa-rocket"></i>
+                START YOUR PROJECT
+            </button>
+            <button class="hamburger" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>We Design & Build <span>Full-Stack Future</span></h1>
+            <div class="hero-actions" style="display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <button class="btn btn-solid">
+                    <i class="fa fa-rocket"></i>
+                    START YOUR PROJECT
+                </button>
+                <a href="templates.html" class="btn btn-outline" style="padding: 16px 36px; font-size: 14px; border-radius: 40px; letter-spacing: 1px; background: var(--bg);">
+                    <i class="fa fa-compass"></i>
+                    EXPLORE TEMPLATES
+                </a>
+            </div>
+            <div class="hero-sub">AI-driven web, app, and software development for modern brands.</div>
+        </section>
+        
+        <section class="trusted-by">
+            <p>Trusted by </p>
+            <div class="logo-track">
+                <div class="logo-loop">
+                    <!-- First Set -->
+                    <div class="logo-group">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+One" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Two" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Three" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Four" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Five" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Six" alt="Logo">
+                    </div>
+                    <!-- Duplicate Set for Seamless Loop -->
+                    <div class="logo-group">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+One" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Two" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Three" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Four" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Five" alt="Logo">
+                        <img src="https://via.placeholder.com/150x50/ffffff/555555?text=Company+Six" alt="Logo">
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="hero-image-wrapper">
+             <!-- Placeholder for your actual application screenshot -->
+            <img src="68886fdd298140a218589b7a_image.jpeg" alt="Application Interface Mockup" class="hero-image-placeholder">
+        </section>
+
+        <!-- Services Section -->
+        <section class="cert-services">
+            <div class="cert-header-wrap fade-in-up">
+                <div class="cert-left">
+                    <span class="cert-suptitle">CERTIFIED EXCELLENCE</span>
+                    <h2 class="cert-title">From repairs to installations</h2>
+                </div>
+                <div class="cert-right">
+                    <p>Ensuring your home's comfort and safety with our comprehensive solutions, we handle everything from minor repairs to major installations with professionalism and care.</p>
+                    <div class="cert-links">
+                        <a href="#">About our services <i class="fa fa-arrow-right" style="margin-left:5px"></i></a>
+                       
+                    </div>
+                </div>
+            </div>
+            <div class="cert-gallery fade-in-up delay-1">
+                <!-- Card 1 -->
+                <div class="cert-card">
+                    <img src="lumen-museum-website-design.jpg" alt="Plumbing Inspection" class="cert-card-img">
+                    <div class="cert-card-text">Pipes Install & Inspection</div>
+                    <div class="cert-btn-wrap">
+                        <div class="cert-btn"><i class="fa fa-arrow-right"></i></div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="cert-card">
+                    <img src="pexels-kadiremir-31148083.jpg" alt="Heating Systems" class="cert-card-img">
+                    <div class="cert-card-text">Home Heating Systems</div>
+                    <div class="cert-btn-wrap">
+                        <div class="cert-btn"><i class="fa fa-arrow-right"></i></div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="cert-card">
+                    <img src="pexels-guilherme-pedrosa-2156844062-34406247.jpg" alt="Fixing Leakages" class="cert-card-img">
+                    <div class="cert-card-text">Fixing Tube Leakages</div>
+                    <div class="cert-btn-wrap">
+                        <div class="cert-btn"><i class="fa fa-arrow-right"></i></div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- How We Work Section -->
+        <section class="hww-section">
+            <div class="hww-header-new fade-in-up">
+                <div class="cert-left">
+                    <span class="cert-suptitle">OUR PROVEN PROCESS</span>
+                    <h2 class="cert-title">How <br>we work</h2>
+                </div>
+                <div class="cert-right">
+                    <p>Experience a seamless workflow by connecting your project requirements, guidelines, and specific objectives with our specialized team to ensure successful delivery.</p>
+                    <div class="cert-links">
+                        <a href="#">See the process <i class="fa fa-arrow-right" style="margin-left:5px"></i></a>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hww-grid">
+                <!-- Card 1 -->
+                <div class="hww-card fade-in-up">
+                    <h3>Connect Your Workflow</h3>
+                    <p>Easily link your project requirements, guidelines, and specific objectives with our team.</p>
+                    <div class="hww-mockup hww-mockup-1">
+                        <div class="mockup-header">Connect</div>
+                        <div class="mockup-icon-center"><i class="fa fa-plug"></i></div>
+                        <div class="mockup-logos">
+                            <span><i class="fab fa-figma"></i></span>
+                            <span><i class="fab fa-slack"></i></span>
+                            <span><i class="fab fa-trello"></i></span>
+                            <span><i class="fab fa-github"></i></span>
+                        </div>
+                        <div class="mockup-btn">Connect <i class="fa fa-arrow-right" style="margin-left:5px; font-size:12px;"></i></div>
+                    </div>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="hww-card fade-in-up delay-1">
+                    <h3>Set Project Goals</h3>
+                    <p>Define your roadmap, design targets, and core development milestones.</p>
+                    <div class="hww-mockup hww-mockup-2">
+                        <div class="mockup-header">Goal Tracker</div>
+                        <div class="mockup-list-item">
+                            <div class="ml-icon"><i class="fa fa-paint-brush"></i></div>
+                            <div class="ml-text"><strong>UI/UX Design</strong><span>Step 1</span></div>
+                        </div>
+                        <div class="mockup-list-item">
+                            <div class="ml-icon"><i class="fa fa-code"></i></div>
+                            <div class="ml-text"><strong>Core Development</strong><span>Step 2</span></div>
+                        </div>
+                        <div class="mockup-list-item">
+                            <div class="ml-icon"><i class="fa fa-check-circle"></i></div>
+                            <div class="ml-text"><strong>Testing & QA</strong><span>Step 3</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card 3 -->
+                <div class="hww-card fade-in-up delay-2">
+                    <h3>Monitor and Manage</h3>
+                    <p>Get real-time progress insights and manage deliverables seamlessly from one dashboard.</p>
+                    <div class="hww-mockup hww-mockup-3">
+                        <div class="mockup-header">Progress Overview</div>
+                        <div class="mockup-chart">
+                            <div class="bar" style="height: 35%"></div>
+                            <div class="bar" style="height: 70%"></div>
+                            <div class="bar" style="height: 45%"></div>
+                            <div class="bar" style="height: 90%"></div>
+                            <div class="bar" style="height: 55%"></div>
+                            <div class="bar" style="height: 75%"></div>
+                            <div class="bar" style="height: 40%"></div>
+                        </div>
+                        <div class="mockup-chart-footer">
+                            <strong>85%</strong> 
+                            <span>Your project is 85% complete. On track for launch next month.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Premium Portfolio Section -->
+        <section class="portfolio-section">
+            <div class="portfolio-header fade-in-up">
+                <span class="portfolio-suptitle">Our Works</span>
+                <h2 class="portfolio-title">Featured Projects</h2>
+                <p style="color: #94a3b8; font-size: 1.15rem; max-width: 600px; margin: 0 auto;">Explore some of our latest digital products and software solutions crafted with passion, precision, and modern web technologies.</p>
+            </div>
+            
+            <div class="portfolio-grid">
+                <!-- Portfolio Item 1 -->
+                <div class="portfolio-card fade-in-up">
+                    <!-- Image Placeholder -->
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80" alt="E-Commerce Redesign" class="portfolio-img">
+                    <div class="portfolio-hint">Click to explore </div>
+                    <div class="portfolio-content">
+                        <span class="portfolio-category">E-Commerce</span>
+                        <h3 class="portfolio-name">Aura Minimalist Shop</h3>
+                        <a href="#" class="portfolio-link">View Case Study <i class="fa fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Item 2 -->
+                <div class="portfolio-card fade-in-up delay-1">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" alt="Fintech Dashboard" class="portfolio-img">
+                    <div class="portfolio-hint">Click to explore </div>
+                    <div class="portfolio-content">
+                        <span class="portfolio-category">Fintech Web App</span>
+                        <h3 class="portfolio-name">Nexus Banking Dashboard</h3>
+                        <a href="#" class="portfolio-link">View Case Study <i class="fa fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Portfolio Item 3 -->
+                <div class="portfolio-card fade-in-up delay-2">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="AI Marketing Tool" class="portfolio-img">
+                    <div class="portfolio-hint">Click to explore </div>
+                    <div class="portfolio-content">
+                        <span class="portfolio-category">SaaS AI Platform</span>
+                        <h3 class="portfolio-name">Veritas AI Analytics</h3>
+                        <a href="#" class="portfolio-link">View Case Study <i class="fa fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 4rem;" class="fade-in-up delay-1">
+                <a href="#" class="btn btn-outline" style="display: inline-flex; padding: 16px 40px; font-size: 14px;">View All Projects</a>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="pricing-section">
+            <div class="pricing-header fade-in-up">
+                <span class="pricing-suptitle">Plans & Pricing</span>
+                <h2 class="pricing-title">Simple, transparent pricing</h2>
+                <p style="color: #94a3b8; font-size: 1.15rem; max-width: 600px; margin: 0 auto;">No hidden fees. No surprise charges. Choose the plan that best fits your business needs.</p>
+            </div>
+            
+            <div class="pricing-grid">
+                <!-- Basic Plan -->
+                <div class="pricing-card fade-in-up">
+                    <div class="pricing-name">Starter</div>
+                    <div class="pricing-price">
+                        <span class="pricing-currency">â‚¹</span>7,999
+                        <span class="pricing-period">/mo</span>
+                    </div>
+                    <p class="pricing-desc">Perfect for small businesses and startups looking to establish an online presence.</p>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fa fa-check-circle"></i> Custom Website Design</li>
+                        <li><i class="fa fa-check-circle"></i> Basic SEO Setup</li>
+                        <li><i class="fa fa-check-circle"></i> 5 Pages Included</li>
+                        <li><i class="fa fa-check-circle"></i> Mobile Responsive</li>
+                        <li><i class="fa fa-check-circle"></i> 3 Revisions</li>
+                    </ul>
+                    
+                    <a href="#" class="pricing-btn">Get Started</a>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="pricing-card popular fade-in-up delay-1">
+                    <div class=" popular-badge"><i class="fa fa-gem"></i> Most Popular</div>
+                    <div class="pricing-name">Professional</div>
+                    <div class="pricing-price">
+                        <span class="pricing-currency">â‚¹</span>14,999
+                        <span class="pricing-period">/mo</span>
+                    </div>
+                    <p class="pricing-desc">Ideal for growing companies that need advanced features and continuous support.</p>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fa fa-check-circle"></i> Everything in Starter</li>
+                        <li><i class="fa fa-check-circle"></i> E-commerce Integration</li>
+                        <li><i class="fa fa-check-circle"></i> Advanced Analytics</li>
+                        <li><i class="fa fa-check-circle"></i> Custom Web Application</li>
+                        <li><i class="fa fa-check-circle"></i> Priority Support 24/7</li>
+                    </ul>
+                    
+                    <a href="#" class="pricing-btn">Choose Professional</a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="pricing-card fade-in-up delay-2">
+                    <div class="pricing-name">Enterprise</div>
+                    <div class="pricing-price">
+                        <span class="pricing-currency">â‚¹</span>29,999
+                        <span class="pricing-period">/mo</span>
+                    </div>
+                    <p class="pricing-desc">For large scale operations requiring full-stack development and dedicated resources.</p>
+                    
+                    <ul class="pricing-features">
+                        <li><i class="fa fa-check-circle"></i> Everything in Professional</li>
+                        <li><i class="fa fa-check-circle"></i> Dedicated Development Team</li>
+                        <li><i class="fa fa-check-circle"></i> Custom Software Solutions</li>
+                        <li><i class="fa fa-check-circle"></i> Cloud Architecture setup</li>
+                        <li><i class="fa fa-check-circle"></i> Unlimited Revisions</li>
+                    </ul>
+                    
+                    <a href="#" class="pricing-btn">Contact Us</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Premium Light WCU Section -->
+        <section class="wcu-section" style="margin-top: 5rem;">
+            <div class="wcu-container">
+                <div class="wcu-left fade-in-up">
+                    <span class="wcu-suptitle">Our Advantage</span>
+                    <h2>Why leading brands choose us</h2>
+                    <p>We combine breathtaking creativity, modern web technologies, and strategic thinking to deliver high-converting digital solutions. We don't just build websites; we build digital experiences that drive growth and elevate your brand.</p>
+                    <a href="#" class="wcu-btn">Discover Our Method <i class="fa fa-arrow-right"></i></a>
+                </div>
+
+                <div class="wcu-right">
+                    <!-- Right Card 1 -->
+                    <a href="#" class="wcu-card fade-in-up delay-1">
+                        <div class="wcu-icon-wrapper"><i class="fa fa-layer-group"></i></div>
+                        <h3>Precision Design</h3>
+                        <p>Interfaces crafted down to the last pixel to capture attention and ensure an intuitive, flawless user flow.</p>
+                    </a>
+                    <!-- Right Card 2 -->
+                    <a href="#" class="wcu-card fade-in-up delay-2">
+                        <div class="wcu-icon-wrapper"><i class="fa fa-rocket"></i></div>
+                        <h3>Blazing Speed</h3>
+                        <p>Optimized architectures that load in milliseconds, instantly retaining users.</p>
+                    </a>
+                    <!-- Right Card 3 -->
+                    <a href="#" class="wcu-card fade-in-up delay-1">
+                        <div class="wcu-icon-wrapper"><i class="fa fa-shield-alt"></i></div>
+                        <h3>Bank-grade Security</h3>
+                        <p>Engineered with the latest protection protocols for complete safety.</p>
+                    </a>
+                    <!-- Right Card 4 -->
+                    <a href="#" class="wcu-card fade-in-up delay-2">
+                        <div class="wcu-icon-wrapper"><i class="fa fa-clock"></i></div>
+                        <div class="text-group">
+                            <h3>24/7 Reliability & Support</h3>
+                            <p>Dedicated continuous maintenance and updates, so you never have to worry about downtime or bugs.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+ <!-- Leave a Review Section -->
+        <section class="review-section">
+            <div class="review-image-col">
+                <div class="review-image-content">
+                    <h3>Your voice matters</h3>
+                    <p>Help us improve by leaving an honest review. Our team reads every piece of feedback to build a better experience for you.</p>
+                </div>
+            </div>
+            <div class="review-content-col">
+                <div class="review-header">
+                    <h3 class="review-title">Leave a Review</h3>
+                    <p class="review-desc">We value your feedback. Let us know how we did!</p>
+                </div>
+                
+                <form id="reviewForm" class="review-form">
+                    <div class="input-group">
+                        <input type="text" id="reviewerName" class="review-input" placeholder="Your Name" required>
+                    </div>
+                    <div class="input-group">
+                        <textarea id="reviewMessage" class="review-textarea" placeholder="Write your thoughts..." required></textarea>
+                    </div>
+                    <button type="submit" class="review-btn" id="reviewSubmitBtn">
+                        <span>Send Feedback</span>
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div class="review-success" id="reviewSuccess">
+                    <div class="rs-icon"><i class="fa fa-check"></i></div>
+                    <h3 class="rs-title">Successfully Sent!</h3>
+                    <p class="rs-desc">Thank you for sharing your experience. We truly appreciate your feedback and support!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Infinite Scrolling Testimonials Section -->
+        <section class="testimonials-section">
+            <div class="testimonials-header fade-in-up">
+                <span class="testimonials-suptitle">Testimonials</span>
+                <h2 class="testimonials-title">Don't just take our word for it</h2>
+                <p class="testimonials-desc">See what our clients and partners have to say about working with us to build powerful digital products.</p>
+            </div>
+
+            <!-- Double Marquee Container -->
+            <div class="marquee-container fade-in-up delay-1">
+                <!-- Track 1 (Left Scrolling) -->
+                <div class="marquee-track">
+                    <!-- First Set -->
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"They transformed our entire digital infrastructure in a matter of weeks. The team is incredibly talented, responsive, and truly understands modern web architecture."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Sarah Jenkins</h4>
+                                <p>CTO, TechNova</p>
+                            </div>
+                            <i class="fab fa-aws t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"From the initial design sprint to the final deployment, the attention to detail was flawless. The user retention on our new SaaS platform skyrocketed."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Michael Chang</h4>
+                                <p>Product Lead, DataFlow</p>
+                            </div>
+                            <i class="fab fa-stripe t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Best agency we've ever partnered with. The bento grid UI they designed for our dashboard is constantly praised by our enterprise clients."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>David Rodriguez</h4>
+                                <p>Founder, Elevate AI</p>
+                            </div>
+                            <i class="fab fa-google t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"They didn't just build a website; they engineered an automated sales engine. Our conversion rate doubled within the first month of launch."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Oliver Smith</h4>
+                                <p>VP of Growth, FinCorp</p>
+                            </div>
+                            <i class="fab fa-microsoft t-logo"></i>
+                        </div>
+                    </div>
+                    <!-- Duplicate Set for Seamless Loop -->
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"They transformed our entire digital infrastructure in a matter of weeks. The team is incredibly talented, responsive, and truly understands modern web architecture."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Sarah Jenkins</h4>
+                                <p>CTO, TechNova</p>
+                            </div>
+                            <i class="fab fa-aws t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"From the initial design sprint to the final deployment, the attention to detail was flawless. The user retention on our new SaaS platform skyrocketed."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Michael Chang</h4>
+                                <p>Product Lead, DataFlow</p>
+                            </div>
+                            <i class="fab fa-stripe t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Best agency we've ever partnered with. The bento grid UI they designed for our dashboard is constantly praised by our enterprise clients."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>David Rodriguez</h4>
+                                <p>Founder, Elevate AI</p>
+                            </div>
+                            <i class="fab fa-google t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"They didn't just build a website; they engineered an automated sales engine. Our conversion rate doubled within the first month of launch."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Oliver Smith</h4>
+                                <p>VP of Growth, FinCorp</p>
+                            </div>
+                            <i class="fab fa-microsoft t-logo"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Track 2 (Right Scrolling - Reverse) -->
+                <div class="marquee-track reverse">
+                    <!-- First Set -->
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Absolutely incredible scaling capability. As our traffic grew 10x, the microservices architecture they built held up perfectly with zero downtime."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1550525811-e5869dd03032?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>James Wilson</h4>
+                                <p>Lead Engineer, Streamline</p>
+                            </div>
+                            <i class="fab fa-salesforce t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Their UI/UX team is world-class. They took our highly complex data models and turned them into stunning, intuitive visualizations that our users love."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Emma Thompson</h4>
+                                <p>Chief Designer, MetricHub</p>
+                            </div>
+                            <i class="fab fa-figma t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Security was our #1 concern. Their team implemented bank-grade encryption seamlessly without compromising on application performance."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Jessica Palmer</h4>
+                                <p>VP of Engineering, VaultPay</p>
+                            </div>
+                            <i class="fab fa-digital-ocean t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"We needed a full rewrite from legacy code to React & Node.js. They delivered under budget and ahead of schedule. Truly absolute professionals."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Daniel Kim</h4>
+                                <p>CEO, Shift Logistics</p>
+                            </div>
+                            <i class="fab fa-ups t-logo"></i>
+                        </div>
+                    </div>
+                    <!-- Duplicate Set for Seamless Loop -->
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Absolutely incredible scaling capability. As our traffic grew 10x, the microservices architecture they built held up perfectly with zero downtime."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1550525811-e5869dd03032?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>James Wilson</h4>
+                                <p>Lead Engineer, Streamline</p>
+                            </div>
+                            <i class="fab fa-salesforce t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Their UI/UX team is world-class. They took our highly complex data models and turned them into stunning, intuitive visualizations that our users love."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Emma Thompson</h4>
+                                <p>Chief Designer, MetricHub</p>
+                            </div>
+                            <i class="fab fa-figma t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"Security was our #1 concern. Their team implemented bank-grade encryption seamlessly without compromising on application performance."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Jessica Palmer</h4>
+                                <p>VP of Engineering, VaultPay</p>
+                            </div>
+                            <i class="fab fa-digital-ocean t-logo"></i>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="t-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></div>
+                        <p class="t-quote">"We needed a full rewrite from legacy code to React & Node.js. They delivered under budget and ahead of schedule. Truly absolute professionals."</p>
+                        <div class="t-author">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Avatar" class="t-avatar">
+                            <div class="t-info">
+                                <h4>Daniel Kim</h4>
+                                <p>CEO, Shift Logistics</p>
+                            </div>
+                            <i class="fab fa-ups t-logo"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+       
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Firebase Setup
+        const firebaseConfig = {
+             apiKey: "AIzaSyDJhtc3CgK4R-H_HVIZfbMptFoTafoWhRE",
+  authDomain: "vibecoders-gallery.firebaseapp.com",
+  projectId: "vibecoders-gallery",
+  storageBucket: "vibecoders-gallery.firebasestorage.app",
+  messagingSenderId: "989382382499",
+  appId: "1:989382382499:web:38fabeb67fb7d2a7bbc016",
+  measurementId: "G-QCRSCB56NP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Security / Access
+        onAuthStateChanged(auth, user => { 
+            if(!user) {
+                window.location.replace("index.html"); 
+            } else {
+                document.body.style.opacity = "1";
+            }
+        });
+
+        // Signout Handler
+        document.getElementById('signOutBtn')?.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await signOut(auth);
+                window.location.href = "index.html";
+            } catch (err) {
+                console.error("Sign-out failed", err);
+            }
+        });
+
+        // Search Form Handler
+        document.getElementById('searchForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const query = e.target.querySelector('input[name="q"]').value;
+            alert("Search functionality is working! You searched for: '" + query + "'\\nYou can wire this up to navigate to your search results page.");
+            // Example: window.location.href = `search.html?q=${encodeURI(query)}`;
+        });
+
+        // Review Submit Handler
+        const reviewForm = document.getElementById('reviewForm');
+        const reviewSubmitBtn = document.getElementById('reviewSubmitBtn');
+        const reviewSuccess = document.getElementById('reviewSuccess');
+
+        reviewForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const reviewerName = document.getElementById('reviewerName').value.trim();
+            const reviewMessage = document.getElementById('reviewMessage').value.trim();
+
+            if (!reviewerName || !reviewMessage) return;
+
+            // Change button state
+            reviewSubmitBtn.innerHTML = '<span>Sending...</span> <i class="fa fa-spinner fa-spin"></i>';
+            reviewSubmitBtn.style.opacity = '0.8';
+            reviewSubmitBtn.disabled = true;
+
+            const newReview = {
+                name: reviewerName,
+                message: reviewMessage,
+                timestamp: Date.now(),
+                dateStr: new Date().toLocaleString()
+            };
+
+            try {
+                // Save to Firestore 'comments' collection
+                await addDoc(collection(db, "comments"), {
+                    ...newReview,
+                    createdAt: serverTimestamp()
+                });
+            } catch (err) {
+                console.error("Firebase write failed, using local storage fallback", err);
+                document.getElementById('reviewSuccess').innerHTML = `<div class="rs-icon" style="background: #fee; color: red;"><i class="fa fa-times"></i></div><h3 style="color:red">Error: ${err.message}</h3><p>Permission Denied or missing rules.</p>`;
+                reviewForm.style.opacity = '0'; setTimeout(() => { reviewSuccess.classList.add('active')}, 300);
+                return;
+                // Fallback to localStorage just in case Firebase rules block it
+                const existingReviews = JSON.parse(localStorage.getItem('local_reviews') || '[]');
+                existingReviews.push(newReview);
+                localStorage.setItem('local_reviews', JSON.stringify(existingReviews));
+            }
+
+            // Show Animated Success Message
+            reviewForm.style.opacity = '0';
+            setTimeout(() => {
+                reviewSuccess.classList.add('active');
+            }, 300);
+
+            // Optional: reset form and hide success after a few seconds
+            setTimeout(() => {
+                reviewSuccess.classList.remove('active');
+                reviewForm.reset();
+                setTimeout(() => {
+                    reviewForm.style.opacity = '1';
+                    reviewSubmitBtn.innerHTML = '<span>Send Feedback</span> <i class="fa fa-arrow-right"></i>';
+                    reviewSubmitBtn.style.opacity = '1';
+                    reviewSubmitBtn.disabled = false;
+                }, 500);
+            }, 6000);
+        });
+    </script>
+
+    <script>
+        // Intersection Observer for Scroll Animations (Fade-in up)
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target); // Stop observing once it has faded in
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+        // Navbar Scroll Shadow
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 10) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Logic
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        const dropdowns = document.querySelectorAll('.dropdown');
+
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                mobileMenuBtn.classList.toggle('open');
+            });
+        }
+
+        // Handle mobile dropdown opening
+        dropdowns.forEach(dropdown => {
+            const btn = dropdown.querySelector('.dropbtn');
+            if (btn) {
+                btn.addEventListener('click', (e) => {
+                    // Only act on click if in mobile view (where dropdown is width 100%)
+                    if (window.innerWidth <= 900) {
+                        e.preventDefault();
+                        // Close others
+                        dropdowns.forEach(d => {
+                            if (d !== dropdown) d.classList.remove('open');
+                        });
+                        dropdown.classList.toggle('open');
+                    }
+                });
+            }
+        });
+
+        // --- Premium Interactive UI Background (Dot Grid Parallax) ---
+        const canvas = document.getElementById('premium-bg');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let dots = [];
+            const spacing = 35; // Grid spacing
+            
+            // Mouse smoothing logic
+            let mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000, radius: 320 }; // Increased radius
+            
+            window.addEventListener('mousemove', (e) => {
+                mouse.targetX = e.clientX + window.scrollX;
+                mouse.targetY = e.clientY + window.scrollY;
+            });
+            window.addEventListener('mouseout', () => {
+                mouse.targetX = -1000;
+                mouse.targetY = -1000;
+            });
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                initDots();
+                updateTextRects();
+            }
+            window.addEventListener('resize', resize);
+            
+            let textRects = [];
+            function updateTextRects() {
+                // Get the bounding boxes of the hero heading and the hero actions
+                textRects = Array.from(document.querySelectorAll('.hero h1, .hero-actions')).map(el => {
+                    let rect = el.getBoundingClientRect();
+                    return {
+                        left: rect.left + window.scrollX - 40,
+                        right: rect.right + window.scrollX + 40,
+                        top: rect.top + window.scrollY - 40,
+                        bottom: rect.bottom + window.scrollY + 40
+                    };
+                });
+            }
+            // Ensure they are calculated after fonts render
+            setTimeout(updateTextRects, 100);
+            setTimeout(updateTextRects, 1000);
+            
+            class Dot {
+                constructor(x, y) {
+                    this.baseX = x;
+                    this.baseY = y;
+                    this.x = x;
+                    this.y = y;
+                    this.baseSize = 1.6; // Slightly bigger dots
+                    this.size = this.baseSize;
+                }
+                
+                update() {
+                    let dx = mouse.x - this.baseX;
+                    let dy = mouse.y - this.baseY;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    let targetSize = this.baseSize;
+                    let targetX = this.baseX;
+                    let targetY = this.baseY;
+                    
+                    // Invisible until hovered
+                    let r = 210, g = 210, b = 215, alpha = 0; // Completely hidden by default
+
+                    if (distance < mouse.radius) {
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        let ease = Math.pow(force, 2); // Smooth drop-off
+                        
+                        targetSize = this.baseSize + (ease * 4); // Grow larger
+                        
+                        // Push away from cursor gently
+                        let pushStr = ease * 16; // Stronger push effect
+                        let angle = Math.atan2(dy, dx);
+                        targetX = this.baseX - Math.cos(angle) * pushStr;
+                        targetY = this.baseY - Math.sin(angle) * pushStr;
+                        
+                        // Shift color to Brand Purple (#3d00b8 -> 61, 0, 184)
+                        r = 210 - ((210 - 61) * ease);
+                        g = 210 - ((210 - 0) * ease);
+                        b = 215 - ((215 - 184) * ease);
+                        alpha = ease * 1.5; // Only visible near mouse (up to 1.0 opacity)
+                        if(alpha > 1) alpha = 1;
+                    }
+
+                    // Strict boundary constraint for text elements:
+                    // If target is inside a text rect, snap it outside strongly and kill alpha
+                    for (let rect of textRects) {
+                        if (targetX > rect.left && targetX < rect.right && targetY > rect.top && targetY < rect.bottom) {
+                            let distToLeft = Math.abs(targetX - rect.left);
+                            let distToRight = Math.abs(targetX - rect.right);
+                            let distToTop = Math.abs(targetY - rect.top);
+                            let distToBottom = Math.abs(targetY - rect.bottom);
+                            
+                            let minDist = Math.min(distToLeft, distToRight, distToTop, distToBottom);
+                            
+                            if (minDist === distToLeft) { targetX = rect.left; }
+                            else if (minDist === distToRight) { targetX = rect.right; }
+                            else if (minDist === distToTop) { targetY = rect.top; }
+                            else if (minDist === distToBottom) { targetY = rect.bottom; }
+                            
+                            alpha = 0; // completely map it out to invisible under text
+                        }
+                    }
+
+                    // Elegant Spring Physics (smooth easing)
+                    this.x += (targetX - this.x) * 0.1;
+                    this.y += (targetY - this.y) * 0.1;
+                    this.size += (targetSize - this.size) * 0.15;
+
+                    // Draw
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, Math.max(this.size, 0.1), 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}, ${alpha})`;
+                    ctx.fill();
+                }
+            }
+
+            function initDots() {
+                dots = [];
+                // Add padding so objects don't spawn abruptly at edges
+                for (let x = 0; x <= width + spacing; x += spacing) {
+                    for (let y = 0; y <= height + spacing; y += spacing) {
+                        dots.push(new Dot(x, y));
+                    }
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Smooth Mouse Interpolation
+                mouse.x += (mouse.targetX - mouse.x) * 0.1;
+                mouse.y += (mouse.targetY - mouse.y) * 0.1;
+
+                // Pure White background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+
+                // Check if mouse is hovering text area to suppress glow
+                let mouseInText = false;
+                for (let rect of textRects) {
+                    if (mouse.x > rect.left && mouse.x < rect.right && mouse.y > rect.top && mouse.y < rect.bottom) {
+                        mouseInText = true;
+                        break;
+                    }
+                }
+
+                // Add an elegant soft glow under the mouse, but suppress it when over text
+                if (mouse.x > -500 && !mouseInText) {
+                    let radGrad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, mouse.radius * 1.5);
+                    radGrad.addColorStop(0, 'rgba(61, 0, 184, 0.08)'); // Stronger center glow
+                    radGrad.addColorStop(0.5, 'rgba(61, 0, 184, 0.02)');
+                    radGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                    ctx.fillStyle = radGrad;
+                    ctx.fillRect(0, 0, width, height);
+                }
+
+                // Draw Dots
+                for (let i = 0; i < dots.length; i++) {
+                    dots[i].update();
+                }
+            }
+
+            resize();
+            animate();
+        }
+    </script>
+</body>
+</html>
+
+
+

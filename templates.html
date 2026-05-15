@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Templates - Where work happens</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --brand: #290080;
+            --brand-bold: #3d00b8;
+            --text: #1d1c1d;
+            --nav-ht: 80px;
+            --bg-light: #f8f9fa;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        body { color: var(--text); background: #ffffff; min-height: 100vh; position: relative; scroll-behavior: smooth; }
+        main { max-width: 1200px; margin: 0 auto; width: 100%; padding: 0 1rem; }
+        a { text-decoration: none; color: inherit; }
+        
+        /* Navbar (Exact match from home.html) */
+        .navbar { display: flex; align-items: center; justify-content: space-between; height: var(--nav-ht); padding: 0 2rem; position: sticky; top: 0; background: rgba(255, 255, 255, 0.98); border-bottom: none; z-index: 1000; transition: box-shadow 0.3s, background 0.3s; }
+        .navbar.scrolled { box-shadow: 0 8px 30px rgba(0,0,0,0.06); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .nav-left { display: flex; align-items: center; gap: 2.5rem; }
+        
+        .logo-wrap { display: flex; align-items: center; }
+        .logo-wrap img { height: 70px; border-radius: 4px; object-fit: contain; }
+
+        .nav-links { display: flex; align-items: center; gap: 1.5rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { display: flex; align-items: center; gap: 2px; background: none; border: none; font-size: 17px; font-weight: 600; color: #000; cursor: pointer; padding: 10px 0; transition: color 0.2s; }
+        .dropbtn svg.chevron { width: 10px; height: 10px; margin-top: 2px; transition: transform 0.3s ease; }
+        .dropbtn svg.icon { width: 18px; height: 18px; margin-right: 6px; color: var(--brand-bold); transition: color 0.2s; }
+        
+        .dropdown-content { visibility: hidden; opacity: 0; transform: translateY(10px); position: absolute; background-color: #fff; min-width: 250px; box-shadow: 0px 8px 24px rgba(0,0,0,0.12); z-index: 1000; border-radius: 8px; top: 100%; left: 0; padding: 12px 0; border: 1px solid #eaeaea; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dropdown-content a { color: var(--text); padding: 10px 20px; text-decoration: none; display: flex; align-items: center; gap: 12px; font-weight: 500; font-size: 15px; transition: background 0.2s, color 0.2s; }
+        .dropdown-content a svg.sub-icon { width: 18px; height: 18px; color: #888; transition: color 0.2s; flex-shrink: 0; }
+        .dropdown-content a:hover { background-color: #f4f4f4; color: var(--brand-bold); }
+        .dropdown-content a:hover svg.sub-icon { color: var(--brand-bold); }
+        .dropdown:hover .dropdown-content { visibility: visible; opacity: 1; transform: translateY(0); }
+        
+        .dropdown:hover .dropbtn { color: var(--brand-bold); }
+        .dropdown:hover .dropbtn svg.chevron { transform: rotate(180deg); }
+        .nav-link-simple { font-size: 17px; font-weight: 600; color: #000; padding: 10px 0; display: flex; align-items: center; transition: color 0.2s; }
+        .nav-link-simple svg.icon { width: 18px; height: 18px; margin-right: 6px; color: var(--brand-bold); transition: color 0.2s; }
+        .nav-link-simple:hover { color: var(--brand-bold); }
+        
+        .nav-right { display: flex; align-items: center; gap: 1.25rem; font-size: 17px; font-weight: 600; }
+        .hamburger { display: none; background: none; border: none; cursor: pointer; color: #000; padding: 8px; }
+        
+        /* Search */
+        .search-container { display: flex; align-items: center; background: #f4f4f4; border-radius: 20px; padding: 6px 12px; border: 1px solid transparent; transition: all 0.2s ease; }
+        .search-container:focus-within { background: #fff; border-color: var(--brand-bold); box-shadow: 0 0 0 3px rgba(97, 31, 105, 0.1); }
+        .search-icon { color: #616061; }
+        .search-input { border: none; background: transparent; outline: none; padding-left: 8px; font-size: 14px; width: 140px; transition: width 0.2s; color: var(--text); }
+        .search-input:focus { width: 220px; }
+        .search-input::placeholder { color: #888; }
+
+        /* Buttons */
+        .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 30px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; border: none; transition: background 0.2s, color 0.2s, transform 0.2s; box-shadow: none; }
+        .btn-outline { border: 1px solid var(--brand-bold); color: var(--brand-bold); background: transparent; }
+        .btn-outline:hover { box-shadow: inset 0 0 0 1px var(--brand-bold); transform: translateY(-2px); }
+        .btn-solid { background: var(--brand-bold); color: white; }
+        .btn-solid:hover { background: var(--brand); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(61, 0, 184, 0.3); }
+        .btn i { font-size: 14px; }
+        
+        @media (max-width: 900px) {
+            .nav-right .btn-outline, .nav-right .btn-solid, .search-container { display: none; }
+            .hamburger { display: block; z-index: 101; position: relative; transition: color 0.3s; }
+            .hamburger line { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center; }
+            .hamburger.open .h-line-1 { transform: translateY(6px) rotate(45deg); }
+            .hamburger.open .h-line-2 { opacity: 0; }
+            .hamburger.open .h-line-3 { transform: translateY(-6px) rotate(-45deg); }
+            .nav-links { position: absolute; top: var(--nav-ht); left: 0; width: 100%; background: #fff; flex-direction: column; align-items: flex-start; padding: 1.5rem 2rem; box-shadow: 0 10px 20px rgba(0,0,0,0.1); gap: 1rem; border-top: 1px solid #eee; visibility: hidden; opacity: 0; transform: translateY(-15px); pointer-events: none; transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s ease; }
+            .nav-links.active { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
+            .dropdown { width: 100%; }
+            .dropbtn, .nav-link-simple { width: 100%; justify-content: flex-start; padding: 12px 0; border-bottom: 1px solid #f4f4f4; }
+            .dropbtn svg.chevron { margin-left: auto; }
+            .dropdown-content { position: static; visibility: visible; opacity: 1; transform: none; box-shadow: none; border: none; padding: 0 0 0 26px; max-height: 0; overflow: hidden; pointer-events: none; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s ease; }
+            .dropdown:hover .dropdown-content { max-height: 0; padding: 0 0 0 26px; pointer-events: none; } 
+            .dropdown.open .dropdown-content { max-height: 350px; padding: 10px 0 15px 26px; pointer-events: auto; }
+        }
+
+        /* ------------------------- */
+        /* --- TEMPLATES STYLES --- */
+        /* ------------------------- */
+        
+        .templates-hero { text-align: center; padding: 6rem 1rem; background:  url('photo-1637825891028-564f672aa42c.avif') center/cover no-repeat; border-bottom: 1px solid #eaeaea; margin-bottom: 3rem; }
+        .templates-hero h1 { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; color: #ffffff; margin-bottom: 1rem; letter-spacing: -1px; }
+        .templates-hero h1 span { color: var(--brand-bold); }
+        .templates-hero p { font-size: 1.1rem; color: #d3d3d3; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+
+        /* Main Category Toggle (App vs Website) */
+        .main-category-toggle { position: relative; background: #f0f0f0; border-radius: 30px; display: inline-flex; overflow: hidden; margin-top: 2rem; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1); }
+        .main-category-toggle input[type="radio"] { display: none; }
+        .main-category-toggle label { position: relative; z-index: 1; padding: 12px 30px; font-weight: 700; font-size: 15px; color: #555; cursor: pointer; transition: color 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+        .toggle-slider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: #fff; border-radius: 26px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 0; }
+        #cat-website:checked ~ .toggle-slider { transform: translateX(0); }
+        #cat-app:checked ~ .toggle-slider { transform: translateX(calc(100%)); }
+        #cat-website:checked ~ label[for="cat-website"] { color: var(--brand-bold); }
+        #cat-app:checked ~ label[for="cat-app"] { color: var(--brand-bold); }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 2rem; background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); position: relative; z-index: 10; }
+        
+        .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; flex: 1; }
+        .filter-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid #eee; background: #fff; color: #444; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn:hover { border-color: var(--brand-bold); color: var(--brand-bold); }
+        .filter-btn.active { background: var(--brand-bold); color: #fff; border-color: var(--brand-bold); }
+
+        .controls { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .search-box { position: relative; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #888; }
+        .search-box input { padding: 10px 10px 10px 35px; border-radius: 8px; border: 1px solid #ddd; outline: none; font-size: 14px; width: 200px; transition: border-color 0.2s; }
+        .search-box input:focus { border-color: var(--brand-bold); box-shadow: 0 0 0 3px rgba(61, 0, 184, 0.1); }
+        
+        .sort-box select { padding: 10px 15px; border-radius: 8px; border: 1px solid #ddd; outline: none; font-size: 14px; cursor: pointer; appearance: none; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23666" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/></svg>') no-repeat right 12px center; background-size: 10px; padding-right: 35px; }
+
+        /* Grid */
+        .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2.5rem; padding-bottom: 5rem; }
+        
+        /* Card & Hover Animations */
+        .card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #eaeaea; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease; cursor: pointer; display: flex; flex-direction: column; position: relative; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-color: rgba(61, 0, 184, 0.3); }
+        
+        .card-img-wrapper { position: relative; height: 220px; overflow: hidden; background: #f4f4f4; border-bottom: 1px solid #eaeaea; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .card:hover .card-img { transform: scale(1.05); }
+        
+        .card-overlay { position: absolute; inset: 0; background: rgba(61, 0, 184, 0.8); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+        .card:hover .card-overlay { opacity: 1; }
+        .card-overlay span { color: white; font-weight: 700; font-size: 1rem; border: 2px solid white; padding: 10px 20px; border-radius: 30px; transform: translateY(20px); transition: transform 0.3s ease; }
+        .card:hover .card-overlay span { transform: translateY(0); }
+
+        .card-content { padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-category { font-size: 12px; text-transform: uppercase; font-weight: 700; color: var(--brand-bold); margin-bottom: 0.5rem; letter-spacing: 1px; }
+        .card-title { font-size: 1.25rem; font-weight: 700; color: #000; margin-bottom: 0.5rem; }
+        .card-desc { font-size: 14px; color: #666; line-height: 1.5; margin-bottom: 1.5rem; flex-grow: 1; }
+        
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 1rem; margin-top: auto; }
+        .card-price { font-weight: 700; color: #000; font-size: 1.1rem; }
+        .card-rating i { color: #f5a623; font-size: 12px; }
+        .card-rating span { font-size: 13px; color: #666; font-weight: 600; margin-left: 4px; }
+
+        /* Scroll Animations (Fade-in up) */
+        .fade-in-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .fade-in-up.in-view { opacity: 1; transform: translateY(0); }
+
+        /* Modal Details */
+        #templateModal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 2000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; padding: 1rem; }
+        #templateModal.active { display: flex; opacity: 1; }
+        .modal-content { background: #fff; width: 100%; max-width: 1000px; border-radius: 20px; overflow: hidden; display: flex; flex-direction: row; position: relative; transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 90vh; box-shadow: 0 30px 60px rgba(0,0,0,0.2); }
+        #templateModal.active .modal-content { transform: scale(1); }
+        
+        .modal-close { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.1); border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; transition: background 0.2s, color 0.2s; color: #333; }
+        .modal-close:hover { background: var(--brand-bold); color: #fff; }
+
+        .modal-gallery { flex: 1.5; background: #f8f8f8; overflow-y: auto; padding: 2rem; border-right: 1px solid #eaeaea; }
+        .modal-gallery img { width: 100%; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 1.5rem; display: block; }
+        
+        .modal-info { flex: 1; padding: 3rem 2rem; overflow-y: auto; display: flex; flex-direction: column; }
+        .modal-info h2 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; color: #000; }
+        .modal-info .modal-cat { display: inline-block; padding: 4px 10px; background: rgba(61, 0, 184, 0.1); color: var(--brand-bold); border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 1.5rem; }
+        .modal-info p { color: #555; line-height: 1.6; margin-bottom: 2rem; font-size: 15px; }
+        
+        .modal-features { list-style: none; margin-bottom: 2.5rem; }
+        .modal-features li { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; color: #333; font-weight: 500; }
+        .modal-features li i { color: #10b981; font-size: 16px; }
+
+        .modal-actions { margin-top: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .modal-actions .btn { width: 100%; padding: 16px; font-size: 14px; }
+        .btn-live { background: #111; color: white; border: none; }
+        .btn-live:hover { background: #333; }
+        
+        .promo-banner { background: linear-gradient(135deg, var(--brand), var(--brand-bold)); background-size: 200% 200%; animation: gradientShine 5s ease infinite; padding: 1.5rem; border-radius: 12px; text-align: center; color: white; margin-top: 2rem; }
+        .promo-banner h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .promo-banner p { font-size: 13px; color: rgba(255,255,255,0.9); margin-bottom: 1rem; line-height: 1.4; }
+        .promo-banner .btn { background: #fff; color: var(--brand-bold); width: 100%; border-radius: 30px; padding: 12px; }
+        .promo-banner .btn:hover { background: #f4f4f4; transform: scale(1.02); }
+
+        @keyframes gradientShine { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        @media (max-width: 768px) {
+            .modal-content { flex-direction: column; }
+            .modal-gallery { border-right: none; border-bottom: 1px solid #eaeaea; padding: 1.5rem; }
+            .modal-info { padding: 1.5rem; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .controls { justify-content: space-between; }
+            .search-box, .search-box input { width: 100%; }
+            .sort-box { flex: 1; }
+            .sort-box select { width: 100%; }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <!-- Header exactly from home.html -->
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo-wrap">
+                <!-- Image placeholder for your actual logo -->
+                <img src="1.png" alt="Your Company Logo" id="companyLogo">
+            </div>
+            
+            <div class="nav-links" id="navLinks">
+                <!-- Dropdown 1: Features -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg> Features <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> Team Collaboration</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Channels & Messaging</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> File Sharing</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg> Integrations</a>
+                    </div>
+                </div>
+                
+                <!-- Dropdown 2: Solutions -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg> Solutions <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> For Engineering</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg> For IT</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> For Sales</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 22 12 17 22 22 12 2"></polygon></svg> For Marketing</a>
+                    </div>
+                </div>
+                
+                <!-- Direct Link -->
+                <a href="#" class="nav-link-simple"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg> Enterprise</a>
+                
+                <!-- Dropdown 3: Resources -->
+                <div class="dropdown">
+                    <button class="dropbtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Resources <svg class="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+                    <div class="dropdown-content">
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Help Center</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> Blog</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Events & Webinars</a>
+                        <a href="#"><svg class="sub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg> Developers API</a>
+                    </div>
+                </div>
+                
+                <!-- Direct Link -->
+                <a href="#" class="nav-link-simple"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Pricing</a>
+            </div>
+        </div>
+        
+        <div class="nav-right">
+            <!-- Functional Search Input -->
+            <form action="#" method="GET" class="search-container" id="searchForm">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" class="search-input" placeholder="Search across workspace..." name="q" required>
+            </form>
+            
+            <a href="#" id="signOutBtn" class="nav-link-simple">Logout</a>
+           
+            <button class="btn btn-solid">
+                <i class="fa fa-rocket"></i>
+                START YOUR PROJECT
+            </button>
+            <button class="hamburger" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Templates Hero -->
+        <section class="templates-hero fade-in-up">
+            <h1>Premium <span>Templates</span></h1>
+            <p>Kickstart your next project with our professionally designed, fully responsive templates. Perfect for modern businesses, portfolios, and eCommerce.</p>
+
+            <div class="main-category-toggle fade-in-up">
+                <input type="radio" id="cat-website" name="maincat" value="website" checked>
+                <input type="radio" id="cat-app" name="maincat" value="app">
+                <label for="cat-website"><i class="fas fa-laptop-code"></i> Website</label>
+                <label for="cat-app"><i class="fas fa-mobile-alt"></i> App</label>
+                <div class="toggle-slider"></div>
+            </div>
+        </section>
+
+        <!-- Search, Sort & Filters Toolbar -->
+        <div class="toolbar fade-in-up" style="transition-delay: 0.1s;">
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">All Templates</button>
+                <button class="filter-btn" data-filter="ecommerce">E-Commerce</button>
+                <button class="filter-btn" data-filter="portfolio">Portfolio</button>
+                <button class="filter-btn" data-filter="business">Business</button>
+                <button class="filter-btn" data-filter="saas">SaaS</button>
+                <button class="filter-btn" data-filter="website">Website</button>
+                <button class="filter-btn" data-filter="app">App</button>
+            </div>
+            <div class="controls">
+                <div class="search-box">
+                    <i class="fa fa-search"></i>
+                    <input type="text" id="templateSearch" placeholder="Search templates...">
+                </div>
+                <div class="sort-box">
+                    <select id="templateSort">
+                        <option value="popular">Most Popular</option>
+                        <option value="newest">Newest First</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Grid -->
+        <section class="templates-grid">
+            <!-- Template Card 1 -->
+            <div class="card fade-in-up template-item" data-category="ecommerce" data-price="49" data-title="Lumina E-Commerce" data-img="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.1s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=600" alt="Lumina E-Commerce" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">E-Commerce</div>
+                    <div class="card-title">Lumina Storefront</div>
+                    <div class="card-desc">A modern, high-converting e-commerce template optimized for fashion and lifestyle brands.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$49</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <span>(128)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 2 -->
+            <div class="card fade-in-up template-item" data-category="saas" data-price="59" data-title="Nexus SaaS Platform" data-img="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.2s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=600" alt="Nexus SaaS" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">SaaS</div>
+                    <div class="card-title">Nexus SaaS Platform</div>
+                    <div class="card-desc">Perfect landing page and dashboard template for software companies looking to scale quickly.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$59</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i>
+                            <span>(84)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 3 -->
+            <div class="card fade-in-up template-item" data-category="portfolio" data-price="29" data-title="Aura Creative Portfolio" data-img="https://images.unsplash.com/photo-1481481600465-b1a7776263fa?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.3s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1481481600465-b1a7776263fa?auto=format&fit=crop&q=80&w=600" alt="Aura Portfolio" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">Portfolio</div>
+                    <div class="card-title">Aura Creative</div>
+                    <div class="card-desc">Minimalist, typography-focused portfolio template designed for designers and photographers.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$29</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <span>(210)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 4 -->
+            <div class="card fade-in-up template-item" data-category="business" data-price="39" data-title="Elevate Corporate" data-img="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.4s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=600" alt="Elevate Corporate" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">Business</div>
+                    <div class="card-title">Elevate Corporate</div>
+                    <div class="card-desc">A professional framework for consulting firms, agencies, and enterprise businesses.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$39</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="far fa-star"></i>
+                            <span>(45)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Template Card 5 -->
+            <div class="card fade-in-up template-item" data-category="ecommerce" data-price="69" data-title="MarketPro Multivendor" data-img="https://images.unsplash.com/photo-1472851294608-062f1c4dca84?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.5s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1472851294608-062f1c4dca84?auto=format&fit=crop&q=80&w=600" alt="MarketPro Multivendor" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">E-Commerce</div>
+                    <div class="card-title">MarketPro Marketplace</div>
+                    <div class="card-desc">Complex multivendor e-commerce setup with advanced filtering and dynamic routing.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$69</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <span>(67)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 6 -->
+            <div class="card fade-in-up template-item" data-category="portfolio" data-price="45" data-title="Studio X Agency" data-img="https://images.unsplash.com/photo-1542744094-3a31f272c490?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.6s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1542744094-3a31f272c490?auto=format&fit=crop&q=80&w=600" alt="Studio X Agency" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">Portfolio</div>
+                    <div class="card-title">Studio X Agency</div>
+                    <div class="card-desc">Award-winning design template with smooth page transitions and WebGL elements.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$45</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i>
+                            <span>(112)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 7 (Website) -->
+            <div class="card fade-in-up template-item" data-category="website" data-price="25" data-title="Wanderlust Travel Blog" data-img="https://images.unsplash.com/photo-1481437156560-3205f6a4572a?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.1s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1481437156560-3205f6a4572a?auto=format&fit=crop&q=80&w=600" alt="Wanderlust Travel Blog" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">Website</div>
+                    <div class="card-title">Wanderlust Travel</div>
+                    <div class="card-desc">A beautiful, content-first blog website template for travelers, writers, and lifestyle influencers.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$25</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <span>(89)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 8 (App) -->
+            <div class="card fade-in-up template-item" data-category="app" data-price="89" data-title="FitLife Mobile UI Kit" data-img="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.2s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=600" alt="FitLife Mobile App" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">App</div>
+                    <div class="card-title">FitLife Mobile Kit</div>
+                    <div class="card-desc">Complete React Native UI kit for fitness and health tracking applications with 40+ screens.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$89</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star-half-alt"></i>
+                            <span>(156)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 9 (Website) -->
+            <div class="card fade-in-up template-item" data-category="website" data-price="35" data-title="Gourmet Restaurant" data-img="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.3s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=600" alt="Gourmet Restaurant" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">Website</div>
+                    <div class="card-title">Gourmet Dining</div>
+                    <div class="card-desc">Elegant restaurant website template featuring interactive menus and built-in reservation forms.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$35</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="far fa-star"></i>
+                            <span>(42)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Template Card 10 (App) -->
+            <div class="card fade-in-up template-item" data-category="app" data-price="75" data-title="FinTrack Dashboard app" data-img="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=600" style="transition-delay: 0.4s;">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=600" alt="FinTrack App" class="card-img">
+                    <div class="card-overlay"><span>View Details</span></div>
+                </div>
+                <div class="card-content">
+                    <div class="card-category">App</div>
+                    <div class="card-title">FinTrack Dashboard</div>
+                    <div class="card-desc">Advanced financial tracking web app template with light/dark modes and interactive chart components.</div>
+                    <div class="card-footer">
+                        <div class="card-price">$75</div>
+                        <div class="card-rating">
+                            <i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>
+                            <span>(204)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Template Details Modal -->
+    <div id="templateModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <div class="modal-gallery">
+                <img id="modalMainImg" src="" alt="Template Preview">
+                <!-- Additional placeholder images for the gallery scroll feel -->
+                <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=800" alt="Preview 2">
+                <img src="https://images.unsplash.com/photo-1555421689-d68471e189f2?auto=format&fit=crop&q=80&w=800" alt="Preview 3">
+            </div>
+            
+            <div class="modal-info">
+                <span class="modal-cat" id="modalCat">Category</span>
+                <h2 id="modalTitle">Template Title</h2>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #111; margin-bottom: 1.5rem;" id="modalPrice">$00</div>
+                
+                <p id="modalDesc">This is a full description of the template. It highlights the best parts of this design, the technology used to build it, and how easily it can be adapted to fit your specific brand needs.</p>
+                
+                <ul class="modal-features">
+                    <li><i class="fa fa-check-circle"></i> Fully Responsive Design</li>
+                    <li><i class="fa fa-check-circle"></i> SEO Optimized & Lightweight</li>
+                    <li><i class="fa fa-check-circle"></i> Figma Design Files Included</li>
+                    <li><i class="fa fa-check-circle"></i> 6 Months Developer Support</li>
+                </ul>
+
+                <div class="modal-actions">
+                    <a href="#" class="btn btn-live"><i class="fa fa-external-link-alt"></i> Visit Live Preview</a>
+                    
+                    <div class="promo-banner">
+                        <h4>Need a custom site like this?</h4>
+                        <p>Our expert team can customize this template to perfectly match your brand, or build something entirely from scratch.</p>
+                        <!-- Temporary Button per user request -->
+                        <button class="btn btn-solid temp-contact-btn">Yes, I want a website like this!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Scroll animations (Fade-in up)
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+        // Filtering Logic
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const templateItems = document.querySelectorAll('.template-item');
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active state
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const filter = btn.getAttribute('data-filter');
+                filterTemplates();
+            });
+        });
+
+        // Search Logic
+        const searchInput = document.getElementById('templateSearch');
+        searchInput.addEventListener('input', filterTemplates);
+
+        function filterTemplates() {
+            const activeFilter = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+            const searchVal = searchInput.value.toLowerCase();
+        const activeMainCat = document.querySelector('input[name="maincat"]:checked').value;
+
+        templateItems.forEach(item => {
+            const category = item.getAttribute('data-category');
+            const title = item.getAttribute('data-title').toLowerCase();
+            
+            // Reset animation to re-trigger if needed
+            item.style.display = 'none';
+            item.classList.remove('in-view');
+
+            const matchesFilter = (activeFilter === 'all' || activeFilter === category);
+            const matchesSearch = title.includes(searchVal);
+            
+            let matchesMainCat = true;
+            if (activeMainCat === 'app') {
+                matchesMainCat = (category === 'app');
+            } else if (activeMainCat === 'website') {
+                matchesMainCat = (category !== 'app');
+            }
+
+            if (matchesFilter && matchesSearch && matchesMainCat) {
+                item.style.display = 'flex'; // It's a flex card
+                // Small timeout to allow display:flex to apply before adding class for opacity
+                setTimeout(() => item.classList.add('in-view'), 50);
+            }
+        });
+    }
+
+    // Add event listeners for maincat radios
+    const mainCategoryRadios = document.querySelectorAll('input[name="maincat"]');
+    mainCategoryRadios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            filterTemplates();
+            applySort();
+        });
+    });
+        const grid = document.querySelector('.templates-grid');
+        const sortSelect = document.getElementById('templateSort');
+        
+        function applySort() {
+            const sortVal = sortSelect.value;
+            const itemsArray = Array.from(templateItems);
+            
+            itemsArray.sort((a, b) => {
+                const priceA = parseFloat(a.getAttribute('data-price')) || 0;
+                const priceB = parseFloat(b.getAttribute('data-price')) || 0;
+                
+                if (sortVal === 'price-low') return priceA - priceB;
+                if (sortVal === 'price-high') return priceB - priceA;
+                return 0; // fallback
+            });
+            
+            // Re-append to grid in new order
+            itemsArray.forEach(item => grid.appendChild(item));
+        }
+
+        sortSelect.addEventListener('change', applySort);
+
+        // Modal Logic
+        const modal = document.getElementById('templateModal');
+        const closeBtn = document.getElementById('closeModal');
+        const cards = document.querySelectorAll('.card');
+
+        cards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                // Populate Modal Data
+                const title = card.getAttribute('data-title');
+                const cat = card.getAttribute('data-category');
+                const price = card.getAttribute('data-price');
+                const img = card.getAttribute('data-img');
+                const desc = card.querySelector('.card-desc').innerText;
+
+                document.getElementById('modalTitle').innerText = title;
+                document.getElementById('modalCat').innerText = cat;
+                document.getElementById('modalPrice').innerText = `$${price}`;
+                document.getElementById('modalDesc').innerText = desc;
+                document.getElementById('modalMainImg').src = img;
+
+                // Show Modal
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Stop background scrolling
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        // Close modal on outside click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Hamburger Menu (reusing from home functionality concept)
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        if(mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenuBtn.classList.toggle('open');
+                navLinks.classList.toggle('active');
+            });
+        }
+        
+        // Sticky Header Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 10) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>
